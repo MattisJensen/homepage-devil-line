@@ -4,34 +4,28 @@ Astro-based static website for Devil-Line Windsurfing.
 
 ## Requirements
 
-- Node.js 20+
-- pnpm
+- Node.js 24 LTS (used by GitHub Pages)
+- pnpm 12 (exact version in `package.json`)
 
 ## Development
 
-Install dependencies:
+Install dependencies and start the local dev server.
 
 ```sh
-node --version
-
-pnpm install
-```
-
-Start local dev server:
-
-```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
 ## Build
 
-Create production build:
+Check types and create a production build.
 
 ```sh
+pnpm check
 pnpm build
 ```
 
-Preview production build locally:
+Preview the production build locally.
 
 ```sh
 pnpm preview
