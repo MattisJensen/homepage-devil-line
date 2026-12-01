@@ -88,12 +88,6 @@ const en: Translations = {
       "Contact Devil-Line Windsurfing – we'd love to hear from you.",
     heading: "Contact",
     description: "For questions or inquiries, we're happy to help.",
-    form: {
-      name: "Name",
-      email: "Email",
-      message: "Message",
-      submit: "Send",
-    },
   },
 
   // -- Events Listing --

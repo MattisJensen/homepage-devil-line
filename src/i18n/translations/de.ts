@@ -87,12 +87,6 @@ const de = {
     heading: "Kontakt",
     description:
       "Bei Fragen oder Anfragen stehen wir gerne zur Verfügung.",
-    form: {
-      name: "Name",
-      email: "Email",
-      message: "Nachricht",
-      submit: "Senden",
-    },
   },
 
   // -- Events Listing --

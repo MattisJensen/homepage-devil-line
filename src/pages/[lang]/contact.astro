@@ -3,7 +3,7 @@ import type { InferGetStaticPropsType } from "astro";
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Heading from "~/components/Heading.astro";
-import FormContact from "~/components/forms/FormContact.astro";
+import { contactEmail } from "~/data/config";
 import { getStaticLangPaths, t } from "~/i18n";
 
 export const getStaticPaths = getStaticLangPaths;
@@ -16,7 +16,6 @@ const txt = t(lang);
 <Layout
   lang={lang}
   title={txt.contact.pageTitle}
-  pageTitle={txt.contact.pageTitle}
   description={txt.contact.metaDescription}
 >
   <Section>
@@ -29,6 +28,10 @@ const txt = t(lang);
       </p>
     </Heading>
 
-    <FormContact lang={lang} />
+    <div class="flex justify-center">
+      <a href={`mailto:${contactEmail}`} class="button button-primary">
+        {contactEmail}
+      </a>
+    </div>
   </Section>
 </Layout>

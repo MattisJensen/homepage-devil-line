@@ -1,31 +1,15 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
-import Layout from "~/layouts/Layout.astro";
-import Section from "~/components/Section.astro";
-import Article from "~/components/Article.astro";
-import { getEntry, render } from "astro:content";
-import { getStaticLangPaths } from "~/i18n";
+import { getEntry } from "astro:content";
+import LegalDocument from "~/layouts/LegalDocument.astro";
+import { getStaticLangPaths, localizedPath } from "~/i18n";
 
 export const getStaticPaths = getStaticLangPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { lang } = Astro.props;
-
 const entry = await getEntry("impressum", lang);
-if (!entry) return Astro.redirect(`/${lang}`);
-
-const { Content } = await render(entry);
+if (!entry) return Astro.redirect(localizedPath(lang));
 ---
 
-<Layout
-  lang={lang}
-  title={entry.data.title}
-  pageTitle={entry.data.title}
-  description={entry.data.description}
->
-  <Section>
-    <Article contain>
-      <Content />
-    </Article>
-  </Section>
-</Layout>
+<LegalDocument lang={lang} entry={entry} />
