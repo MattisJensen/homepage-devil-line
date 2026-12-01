@@ -8,8 +8,9 @@ const de = {
     spots: "Spots",
     videos: "Videos",
     contact: "Kontakt",
-    openMenu: "Hauptmenü öffnen",
-    closeMenu: "Menü schließen",
+    more: "Mehr",
+    mainLabel: "Hauptnavigation",
+    mobileLabel: "Mobile Navigation",
   },
 
   // -- Footer --
@@ -335,10 +336,6 @@ const de = {
     pagesLabel: "Seiten",
     languageLabel: "Sprache",
     contactLabel: "Kontakt",
-    languageOptions: {
-      de: "Deutsch",
-      en: "Englisch",
-    },
   },
 };
 

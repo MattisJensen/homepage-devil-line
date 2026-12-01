@@ -1,20 +1,21 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Heading from "~/components/Heading.astro";
 import {
   getStaticLangPaths,
+  languageNames,
   languages,
+  localizedPath,
   switchLanguagePath,
   t,
-  type Language,
 } from "~/i18n";
 
-export function getStaticPaths() {
-  return getStaticLangPaths();
-}
+export const getStaticPaths = getStaticLangPaths;
 
-const lang = Astro.params.lang as Language;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { lang } = Astro.props;
 const txt = t(lang);
 const moreTxt = txt.more;
 ---
@@ -47,7 +48,7 @@ const moreTxt = txt.more;
           {moreTxt.pagesLabel}
         </h3>
         <a
-          href={`/${lang}/contact`}
+          href={localizedPath(lang, "/contact")}
           class="group flex items-center justify-between rounded-xl border border-brand-muted bg-brand-white px-4 py-3 transition-colors hover:bg-brand-surface"
         >
           <span class="flex items-center gap-3">
@@ -87,14 +88,15 @@ const moreTxt = txt.more;
             languages.map((l) => (
               <a
                 href={switchLanguagePath(Astro.url.pathname, l)}
+                hreflang={l}
+                lang={l}
                 class={`inline-flex items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
                   l === lang
                     ? "bg-brand-primary text-white"
                     : "bg-brand-white text-brand-accent ring-1 ring-brand-muted hover:bg-brand-muted/60 hover:text-brand-black"
                 }`}
-                aria-label={moreTxt.languageOptions[l]}
               >
-                {moreTxt.languageOptions[l]}
+                {languageNames[l]}
               </a>
             ))
           }

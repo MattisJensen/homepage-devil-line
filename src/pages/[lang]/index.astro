@@ -1,4 +1,5 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Hero from "~/components/Hero.astro";
@@ -8,7 +9,7 @@ import Grid4 from "~/components/Grid4.astro";
 import Heading from "~/components/Heading.astro";
 import WideImage from "~/components/WideImage.astro";
 import WaveDivider from "~/components/WaveDivider.astro";
-import { getStaticLangPaths, t, type Language } from "~/i18n";
+import { getStaticLangPaths, t } from "~/i18n";
 
 // Images
 import Tandem from "~/assets/images/tandem.jpeg";
@@ -18,11 +19,10 @@ import TeamPeer from "~/assets/images/team/peer.avif";
 import TeamMattis from "~/assets/images/team/mattis.avif";
 import TeamKnipsi from "~/assets/images/team/knipsi.avif";
 
-export function getStaticPaths() {
-  return getStaticLangPaths();
-}
+export const getStaticPaths = getStaticLangPaths;
 
-const lang = Astro.params.lang as Language;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { lang } = Astro.props;
 const txt = t(lang);
 ---
 

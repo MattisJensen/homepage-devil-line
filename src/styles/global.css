@@ -218,23 +218,6 @@ p {
     @apply bg-transparent text-brand-black ring-1 ring-brand-black/20 hover:bg-brand-black hover:text-white focus-visible:outline-brand-black;
 }
 
-/* Navigation */
-.menu-item-highlighted.menu-item-highlighted {
-    @apply text-white bg-brand-primary px-4 rounded-lg py-1.5 hover:bg-brand-primary/90 hover:text-white;
-}
-
-.menu-item-active.menu-item-highlighted {
-    @apply hover:text-white;
-}
-
-.menu-item-active:not(.menu-item-highlighted) {
-    @apply text-brand-primary;
-}
-
-[x-cloak] {
-    display: none !important;
-}
-
 /* Adjacent same-bg sections collapse top padding */
 section + section > .container {
     @apply pt-0;
@@ -248,11 +231,6 @@ textarea {
 
 label {
     @apply block text-sm font-medium text-brand-accent mb-1.5;
-}
-
-/* Swiper */
-.swiper-pagination-bullet-active.swiper-pagination-bullet-active {
-    @apply bg-brand-primary;
 }
 
 /* Line clamp utility */

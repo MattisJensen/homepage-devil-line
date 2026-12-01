@@ -10,8 +10,9 @@ const en: Translations = {
     spots: "Spots",
     videos: "Videos",
     contact: "Contact",
-    openMenu: "Open main menu",
-    closeMenu: "Close menu",
+    more: "More",
+    mainLabel: "Main navigation",
+    mobileLabel: "Mobile navigation",
   },
 
   // -- Footer --
@@ -334,10 +335,6 @@ const en: Translations = {
     pagesLabel: "Pages",
     languageLabel: "Language",
     contactLabel: "Contact",
-    languageOptions: {
-      de: "German",
-      en: "English",
-    },
   },
 };
 
