@@ -315,8 +315,7 @@ const en: Translations = {
       "Videos from Devil-Line Windsurfing – sessions, events and more.",
     heading: "Discover our Videos",
     errorMessage:
-      "Unable to load YouTube videos. Please try again later.",
-    noVideos: "No videos found.",
+      "The latest videos are temporarily unavailable. Visit our YouTube channel for more.",
     subscribe: "Subscribe",
   },
 

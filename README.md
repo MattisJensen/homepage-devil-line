@@ -18,10 +18,11 @@ pnpm dev
 
 ## Build
 
-Check types and create a production build.
+Check types, run tests, and create a production build.
 
 ```sh
 pnpm check
+pnpm test
 pnpm build
 ```
 

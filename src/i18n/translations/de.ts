@@ -315,8 +315,7 @@ const de = {
       "Videos von Devil-Line Windsurfing – Sessions, Events und mehr.",
     heading: "Entdecke unsere Videos",
     errorMessage:
-      "Videos konnten nicht geladen werden. Bitte versuche es später erneut.",
-    noVideos: "Keine Videos gefunden.",
+      "Die neuesten Videos sind vorübergehend nicht verfügbar. Weitere Videos findest du auf unserem YouTube-Kanal.",
     subscribe: "Abonnieren",
   },
 

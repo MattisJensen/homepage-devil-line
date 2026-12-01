@@ -5,11 +5,18 @@ import Section from "~/components/Section.astro";
 import Article from "~/components/Article.astro";
 import YouTubeFeed from "~/components/YouTubeFeed.astro";
 import { getStaticLangPaths, t } from "~/i18n";
+import { loadVideoFeed } from "~/data/videos";
 
-export const getStaticPaths = getStaticLangPaths;
+export async function getStaticPaths() {
+  const feed = await loadVideoFeed();
+  return getStaticLangPaths().map(({ params, props }) => ({
+    params,
+    props: { ...props, feed },
+  }));
+}
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { lang } = Astro.props;
+const { lang, feed } = Astro.props;
 const txt = t(lang);
 ---
 
@@ -20,8 +27,8 @@ const txt = t(lang);
 >
   <Section>
     <Article>
-      <h2>{txt.videos.heading}</h2>
+      <h1>{txt.videos.heading}</h1>
     </Article>
-    <YouTubeFeed lang={lang} />
+    <YouTubeFeed lang={lang} feed={feed} />
   </Section>
 </Layout>

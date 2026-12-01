@@ -8,7 +8,8 @@
         "build": "astro build",
         "preview": "astro preview",
         "astro": "astro",
-        "check": "astro check"
+        "check": "astro check",
+        "test": "node --test"
     },
     "dependencies": {
         "@astrojs/markdown-remark": "^7.3.10",
@@ -16,6 +17,7 @@
         "@playform/inline": "^0.1.4",
         "@tailwindcss/typography": "^0.5.20",
         "@tailwindcss/vite": "^4.3.5",
+        "@xmldom/xmldom": "^0.9.12",
         "astro": "^7.4.13",
         "astro-icon": "^1.2.0",
         "sharp": "^0.35.6",
