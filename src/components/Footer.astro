@@ -2,6 +2,7 @@
 const currentYear = new Date().getFullYear();
 import { Picture } from "astro:assets";
 import { siteName } from "~/data/config";
+import MediaSettings from "./MediaSettings.astro";
 import WideImage from "./WideImage.astro";
 import {
   t,
@@ -52,7 +53,7 @@ import Devil from "~/assets/images/footer.avif";
         {siteName}. {txt.footer.allRightsReserved}
       </p>
 
-      <div class="flex items-center gap-2 text-sm text-white/40">
+      <div class="flex flex-wrap justify-center items-center gap-2 text-sm text-white/75">
         <a class="hover:text-white transition-colors" href={`/${lang}/impressum`}>
           {txt.footer.impressum}
         </a>
@@ -60,6 +61,7 @@ import Devil from "~/assets/images/footer.avif";
         <a class="hover:text-white transition-colors" href={`/${lang}/privacy-policy`}>
           {txt.footer.privacyPolicy}
         </a>
+        <MediaSettings lang={lang} />
       </div>
 
       <div

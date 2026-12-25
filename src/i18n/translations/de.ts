@@ -13,6 +13,20 @@ const de = {
   },
 
   // -- Footer --
+  media: {
+    settings: "Externe Medien",
+    close: "Schließen",
+    description: "Mit deiner Einwilligung laden wir die ausgewählten Inhalte von Google Ireland auf dieser Website. Google erhält dabei deine IP-Adresse und Browserdaten, kann Cookies setzen, deine Nutzung auswerten und Daten in die USA übertragen.",
+    youtube: "YouTube-Videos",
+    maps: "Karten von Google Maps",
+    duration: "Wir speichern deine Auswahl für 180 Tage in diesem Browser. Du kannst sie unten auf jeder Seite unter „Externe Medien“ ändern oder widerrufen.",
+    allow: "Alle erlauben",
+    deny: "Alle ablehnen",
+    save: "Auswahl speichern",
+    openVideo: "Auf YouTube ansehen",
+    openMap: "In Google Maps öffnen",
+  },
+
   footer: {
     allRightsReserved: "Alle Rechte vorbehalten.",
     impressum: "Impressum",

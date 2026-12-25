@@ -1,0 +1,118 @@
+---
+import { t, type Language } from "~/i18n";
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const txt = t(lang);
+---
+
+<button hidden type="button" data-media-settings aria-haspopup="dialog" class="cursor-pointer hover:text-white">
+  {txt.media.settings}
+</button>
+<dialog id="media-settings" aria-labelledby="media-title"
+  class="m-auto w-[min(30rem,92vw)] max-h-[90dvh] rounded-3xl bg-white p-5 text-left text-sm text-brand-black shadow-xl backdrop:bg-black/50 sm:p-7">
+  <form method="dialog" class="grid gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="media-title" class="text-xl">{txt.media.settings}</h2>
+      <button value="cancel" class="size-9 cursor-pointer rounded-full bg-brand-surface text-xl" aria-label={txt.media.close}>×</button>
+    </div>
+    <p>{txt.media.description}</p>
+    <div class="divide-y divide-brand-muted rounded-xl bg-brand-surface px-4">
+      {(["youtube", "maps"] as const).map(service => (
+        <label class="flex cursor-pointer items-center justify-between gap-2 py-3 font-semibold">
+          {txt.media[service]}
+          <input type="checkbox" name={service} class="size-5 accent-brand-primary" />
+        </label>
+      ))}
+    </div>
+    <p>{txt.media.duration} <a class="underline" href={`/${lang}/privacy-policy`}>{txt.footer.privacyPolicy}</a></p>
+    <div class="grid grid-cols-2 gap-2">
+      <button value="deny" class="button button-secondary cursor-pointer px-2">{txt.media.deny}</button>
+      <button value="allow" class="button button-secondary cursor-pointer px-2">{txt.media.allow}</button>
+      <button value="save" class="button button-outline col-span-2 cursor-pointer">{txt.media.save}</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const key = "devil-line.media.v1";
+  const lifetime = 180 * 24 * 60 * 60 * 1000;
+  const dialog = document.querySelector<HTMLDialogElement>("#media-settings")!;
+  const youtube = dialog.querySelector<HTMLInputElement>("[name=youtube]")!;
+  const maps = dialog.querySelector<HTMLInputElement>("[name=maps]")!;
+
+  function readChoice() {
+    try {
+      const choice = JSON.parse(localStorage.getItem(key) ?? "null");
+      if (typeof choice?.youtube === "boolean" && typeof choice.maps === "boolean" &&
+          Number.isFinite(choice.saved) && choice.saved <= Date.now() &&
+          Date.now() - choice.saved < lifetime) {
+        return { youtube: choice.youtube, maps: choice.maps };
+      }
+    } catch {
+      // Storage may be disabled or unreadable.
+    }
+    return { youtube: false, maps: false };
+  }
+
+  let choice = readChoice();
+
+  function applyChoice() {
+    document.querySelectorAll<HTMLElement>("[data-service]").forEach(container => {
+      const service = container.dataset.service;
+      const allowed = (service === "youtube" && choice.youtube) || (service === "maps" && choice.maps);
+      const frame = container.querySelector("iframe");
+      container.querySelector("div")!.hidden = allowed;
+      if (!allowed) {
+        frame?.remove();
+      } else if (!frame) {
+        const template = container.querySelector("template")!;
+        const iframe = template.content.querySelector("iframe")!.cloneNode(true) as HTMLIFrameElement;
+        iframe.src = iframe.dataset.src!;
+        container.append(iframe);
+      }
+    });
+    youtube.checked = choice.youtube;
+    maps.checked = choice.maps;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-media-settings]").forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      youtube.checked = choice.youtube;
+      maps.checked = choice.maps;
+      dialog.showModal();
+    });
+  });
+
+  dialog.querySelector("form")!.addEventListener("submit", event => {
+    const action = (event.submitter as HTMLButtonElement)?.value;
+    if (!action || action === "cancel") return;
+    choice = {
+      youtube: action === "save" ? youtube.checked : action === "allow",
+      maps: action === "save" ? maps.checked : action === "allow",
+    };
+    try {
+      localStorage.setItem(key, JSON.stringify({ ...choice, saved: Date.now() }));
+    } catch {
+      // Keep the new settings on this page even if saving fails.
+      try { localStorage.removeItem(key); } catch { /* Storage is disabled. */ }
+    }
+    applyChoice();
+  });
+
+  function refresh() {
+    choice = readChoice();
+    applyChoice();
+  }
+  window.addEventListener("storage", event => {
+    if (event.key === key || event.key === null) refresh();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) refresh();
+  });
+  applyChoice();
+</script>

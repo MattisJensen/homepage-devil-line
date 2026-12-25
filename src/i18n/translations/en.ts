@@ -15,6 +15,20 @@ const en: Translations = {
   },
 
   // -- Footer --
+  media: {
+    settings: "External media",
+    close: "Close",
+    description: "With your consent, we load the selected content from Google Ireland across this site. Google receives your IP address and browser details and may set cookies, analyse your activity and transfer data to the US.",
+    youtube: "YouTube videos",
+    maps: "Google Maps",
+    duration: "We remember your choice in this browser for 180 days. You can change or withdraw it under “External media” at the bottom of any page.",
+    allow: "Allow all",
+    deny: "Reject all",
+    save: "Save selection",
+    openVideo: "Watch on YouTube",
+    openMap: "Open in Google Maps",
+  },
+
   footer: {
     allRightsReserved: "All rights reserved.",
     impressum: "Site Notice",

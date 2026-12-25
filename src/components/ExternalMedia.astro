@@ -1,0 +1,45 @@
+---
+import { Icon } from "astro-icon/components";
+import { t, type Language } from "~/i18n";
+
+interface Props {
+  lang: Language;
+  service: "youtube" | "maps";
+  id: string;
+  title: string;
+}
+
+const { lang, service, id, title } = Astro.props;
+const video = service === "youtube";
+const txt = t(lang).media;
+const src = video
+  ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`
+  : `https://www.google.com/maps/d/embed?mid=${encodeURIComponent(id)}&ehbc=2E312F`;
+const link = video
+  ? `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`
+  : src.replace("/embed?", "/viewer?");
+---
+
+<div class="absolute inset-0 overflow-auto rounded-lg bg-stone-900 text-white" data-service={service}>
+  <div class="flex min-h-full flex-col items-center justify-center gap-2 p-2 text-center">
+    <Icon name={video ? "mdi:youtube" : "mdi:map-marker-outline"} class="size-8" />
+    <strong class="text-sm">{txt[service]}</strong>
+    <button hidden type="button" data-media-settings aria-haspopup="dialog"
+      class="cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-black hover:bg-stone-200">
+      {txt.settings}
+    </button>
+    <a class="text-xs underline underline-offset-2" href={link} target="_blank" rel="noopener noreferrer">
+      {video ? txt.openVideo : txt.openMap} ↗
+    </a>
+  </div>
+  <template>
+    <iframe
+      data-src={src}
+      title={title}
+      class="absolute inset-0 size-full"
+      allow={video ? "encrypted-media; picture-in-picture" : undefined}
+      allowfullscreen
+      loading="lazy"
+    ></iframe>
+  </template>
+</div>
