@@ -46,7 +46,7 @@ const txt = t(lang);
         <p>{txt.media.duration}</p>
       </div>
     </div>
-    <div class="actions grid gap-2">
+    <div class="actions grid grid-cols-4 gap-2">
       <button value="deny">{txt.media.deny}</button>
       <button value="save">{txt.media.save}</button>
       <button value="allow">{txt.media.allow}</button>
@@ -58,11 +58,11 @@ const txt = t(lang);
   @reference "../styles/global.css";
 
   .actions button {
-    @apply min-h-11 cursor-pointer rounded-xl border border-stone-500 bg-white px-3 py-2 font-semibold text-stone-900 hover:bg-stone-100;
+    @apply col-span-2 min-h-11 cursor-pointer rounded-xl border border-stone-500 bg-white px-1 py-2 text-balance text-[0.8125rem] font-semibold sm:text-sm text-stone-900 hover:bg-stone-100;
   }
 
   .actions button[value="allow"] {
-    @apply border-brand-primary bg-brand-primary text-white hover:bg-red-700;
+    @apply col-start-2 border-brand-primary bg-brand-primary text-white hover:bg-red-700;
   }
 </style>
 
