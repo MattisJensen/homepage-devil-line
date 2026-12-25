@@ -12,25 +12,30 @@ const de = {
     closeMenu: "Menü schließen",
   },
 
-  // -- Footer --
+  // -- Media consent --
   media: {
     settings: "Privatsphäre",
-    configure: "Medien auswählen",
+    configure: "Einstellungen ändern",
+    blockedVideo: "Erlaube YouTube in den Einstellungen, um dieses Video hier anzusehen.",
+    blockedMap: "Erlaube Google Maps in den Einstellungen, um diese Karte hier zu sehen.",
     close: "Schließen",
     necessary: "Notwendig",
     always: "Immer aktiv",
-    remember: "Speichert deine Auswahl für 180 Tage.",
+    remember: "Merkt sich deine Wahl für 180 Tage.",
     youtube: "YouTube-Videos anzeigen",
     maps: "Google Maps anzeigen",
-    description: "Bei aktivierten Inhalten erhält Google deine IP-Adresse und kann Cookies zur Nutzungsanalyse setzen. Daten können in die USA übertragen werden.",
-    duration: "Jederzeit unten unter „Privatsphäre“ widerrufbar.",
+    youtubeDetail: "Videos direkt auf dieser Website abspielen.",
+    mapsDetail: "Surfspots und Gefahrenstellen auf der Karte erkunden.",
+    description: "Bei Zustimmung erhält Google deine IP-Adresse und kann Cookies zur Analyse nutzen und Daten in die USA übertragen.",
+    duration: "Jederzeit unter „Privatsphäre“ am Seitenende widerrufbar.",
     allow: "Alle erlauben",
-    deny: "Nur notwendige",
+    deny: "Nur Notwendiges",
     save: "Auswahl speichern",
     openVideo: "Auf YouTube ansehen",
     openMap: "In Google Maps öffnen",
   },
 
+  // -- Footer --
   footer: {
     allRightsReserved: "Alle Rechte vorbehalten.",
     impressum: "Impressum",

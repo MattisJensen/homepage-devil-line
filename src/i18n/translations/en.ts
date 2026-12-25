@@ -14,18 +14,22 @@ const en: Translations = {
     closeMenu: "Close menu",
   },
 
-  // -- Footer --
+  // -- Media consent --
   media: {
     settings: "Privacy settings",
-    configure: "Choose media",
+    configure: "Change settings",
+    blockedVideo: "Allow YouTube in your privacy settings to watch this video here.",
+    blockedMap: "Allow Google Maps in your privacy settings to see this map here.",
     close: "Close",
     necessary: "Necessary",
     always: "Always on",
     remember: "Remembers your choice for 180 days.",
     youtube: "Show YouTube videos",
     maps: "Show Google Maps",
-    description: "When you enable media, Google receives your IP address and may use cookies to analyse usage. Data may be transferred to the US.",
-    duration: "Withdraw anytime in the footer under “Privacy settings”.",
+    youtubeDetail: "Play videos directly on this site.",
+    mapsDetail: "Explore surf spots and hazards on an interactive map.",
+    description: "With your consent, Google receives your IP address and may use cookies for analytics and transfer data to the US.",
+    duration: "Change or withdraw consent anytime under “Privacy settings” in the footer.",
     allow: "Allow all",
     deny: "Necessary only",
     save: "Save selection",
@@ -33,6 +37,7 @@ const en: Translations = {
     openMap: "Open in Google Maps",
   },
 
+  // -- Footer --
   footer: {
     allRightsReserved: "All rights reserved.",
     impressum: "Site Notice",
