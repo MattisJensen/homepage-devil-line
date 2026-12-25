@@ -12,9 +12,9 @@ on:
   schedule:
     - cron: "23 5 * * *"
 
-# Cancel an older deployment when a newer commit is pushed.
+# Keep skipped schedules from canceling an active deployment.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'schedule' && vars.INSTAGRAM_ENABLED != 'true' && 'pages-disabled-schedule' || 'pages' }}
   cancel-in-progress: true
 
 # Allow this job to clone the repo and create a page deployment
