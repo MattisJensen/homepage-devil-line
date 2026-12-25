@@ -1,0 +1,43 @@
+---
+import { Icon } from "astro-icon/components";
+import { getPosts } from "~/data/instagram.mjs";
+import { socialMedia } from "~/data/config";
+import { t, type Language } from "~/i18n";
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const txt = t(lang).instagram;
+const posts = await getPosts();
+---
+
+<section class="container py-12 sm:py-16" aria-labelledby="instagram-title">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2 id="instagram-title" class="font-black">{txt.title}</h2>
+    <a class="button button-outline gap-2" href={socialMedia.instagram.url} target="_blank" rel="noopener noreferrer">
+      <Icon name="mdi:instagram" class="size-5" />
+      @teamdevilline ↗
+    </a>
+  </div>
+  {posts.length > 0 && (
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {posts.map((post, index) => (
+        <li>
+          <a href={post.url} target="_blank" rel="noopener noreferrer"
+            class="group relative block overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-brand-primary">
+            <img src={`/instagram/${post.id}.webp`} alt={post.caption || `${txt.post} ${index + 1}`}
+              width="480" height="480" loading="lazy"
+              class="aspect-square w-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+            {post.video && (
+              <span class="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-white">
+                <Icon name="mdi:play" class="size-5" />
+              </span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

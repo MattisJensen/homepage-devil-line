@@ -9,6 +9,8 @@ on:
       - README.md
   # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * *"
 
 # Cancel an older deployment when a newer commit is pushed.
 concurrency:
@@ -23,12 +25,15 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name != 'schedule' || vars.INSTAGRAM_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v7
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         with:
           # path: . # The root location of your Astro project inside the repository. (optional)
           node-version: 24

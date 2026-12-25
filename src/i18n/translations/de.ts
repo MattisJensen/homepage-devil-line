@@ -54,6 +54,8 @@ const de = {
     goHome: "Zurück zur Startseite",
   },
 
+  instagram: { title: "Die Crew auf Instagram", post: "Instagram-Beitrag" },
+
   // -- Home Page --
   home: {
     pageTitle: "Home",

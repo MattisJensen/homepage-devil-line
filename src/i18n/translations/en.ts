@@ -56,6 +56,8 @@ const en: Translations = {
     goHome: "Go back home",
   },
 
+  instagram: { title: "The crew on Instagram", post: "Instagram post" },
+
   // -- Home Page --
   home: {
     pageTitle: "Home",
