@@ -19,19 +19,28 @@ const txt = t(lang);
       <h2 id="media-title" class="text-xl">{txt.media.settings}</h2>
       <button value="cancel" class="size-9 cursor-pointer rounded-full bg-brand-surface text-xl" aria-label={txt.media.close}>×</button>
     </div>
-    <p>{txt.media.description}</p>
     <div class="divide-y divide-brand-muted rounded-xl bg-brand-surface px-4">
+      <div class="py-3">
+        <div class="flex items-center justify-between gap-2 font-semibold">
+          {txt.media.necessary}
+          <span class="text-xs font-medium text-stone-600">{txt.media.always}</span>
+        </div>
+        <p class="mt-1 text-xs text-stone-600">{txt.media.remember}</p>
+      </div>
       {(["youtube", "maps"] as const).map(service => (
         <label class="flex cursor-pointer items-center justify-between gap-2 py-3 font-semibold">
           {txt.media[service]}
-          <input type="checkbox" name={service} class="size-5 accent-brand-primary" />
+          <input type="checkbox" name={service} class="size-5 shrink-0 cursor-pointer accent-brand-primary" />
         </label>
       ))}
     </div>
-    <p>{txt.media.duration} <a class="underline" href={`/${lang}/privacy-policy`}>{txt.footer.privacyPolicy}</a></p>
+    <div class="space-y-2 text-[0.8125rem] text-stone-700">
+      <p>{txt.media.description} <a class="font-medium underline underline-offset-2" href={`/${lang}/privacy-policy`}>{txt.footer.privacyPolicy}</a></p>
+      <p>{txt.media.duration}</p>
+    </div>
     <div class="grid grid-cols-2 gap-2">
-      <button value="deny" class="button button-secondary cursor-pointer px-2">{txt.media.deny}</button>
-      <button value="allow" class="button button-secondary cursor-pointer px-2">{txt.media.allow}</button>
+      <button value="deny" class="button button-secondary cursor-pointer px-2! text-sm!">{txt.media.deny}</button>
+      <button value="allow" class="button button-secondary cursor-pointer px-2! text-sm!">{txt.media.allow}</button>
       <button value="save" class="button button-outline col-span-2 cursor-pointer">{txt.media.save}</button>
     </div>
   </form>
@@ -44,21 +53,39 @@ const txt = t(lang);
   const youtube = dialog.querySelector<HTMLInputElement>("[name=youtube]")!;
   const maps = dialog.querySelector<HTMLInputElement>("[name=maps]")!;
 
+  const denied = { youtube: false, maps: false, saved: 0 };
+  let localOnly = false;
+  let expiryTimer: number;
+
   function readChoice() {
     try {
       const choice = JSON.parse(localStorage.getItem(key) ?? "null");
       if (typeof choice?.youtube === "boolean" && typeof choice.maps === "boolean" &&
           Number.isFinite(choice.saved) && choice.saved <= Date.now() &&
           Date.now() - choice.saved < lifetime) {
-        return { youtube: choice.youtube, maps: choice.maps };
+        return { youtube: choice.youtube, maps: choice.maps, saved: choice.saved };
       }
     } catch {
       // Storage may be disabled or unreadable.
     }
-    return { youtube: false, maps: false };
+    return denied;
   }
 
   let choice = readChoice();
+
+  function checkExpiry() {
+    window.clearTimeout(expiryTimer);
+    if (!choice.youtube && !choice.maps) return;
+
+    const remaining = choice.saved + lifetime - Date.now();
+    if (remaining <= 0 || remaining > lifetime) {
+      choice = denied;
+      applyChoice();
+      return;
+    }
+    // Browser timers accept at most a signed 32-bit delay.
+    expiryTimer = window.setTimeout(checkExpiry, Math.min(remaining, 2_147_483_647));
+  }
 
   function applyChoice() {
     document.querySelectorAll<HTMLElement>("[data-service]").forEach(container => {
@@ -77,6 +104,7 @@ const txt = t(lang);
     });
     youtube.checked = choice.youtube;
     maps.checked = choice.maps;
+    checkExpiry();
   }
 
   document.querySelectorAll<HTMLButtonElement>("[data-media-settings]").forEach(button => {
@@ -94,10 +122,13 @@ const txt = t(lang);
     choice = {
       youtube: action === "save" ? youtube.checked : action === "allow",
       maps: action === "save" ? maps.checked : action === "allow",
+      saved: Date.now(),
     };
     try {
-      localStorage.setItem(key, JSON.stringify({ ...choice, saved: Date.now() }));
+      localStorage.setItem(key, JSON.stringify(choice));
+      localOnly = false;
     } catch {
+      localOnly = true;
       // Keep the new settings on this page even if saving fails.
       try { localStorage.removeItem(key); } catch { /* Storage is disabled. */ }
     }
@@ -105,11 +136,17 @@ const txt = t(lang);
   });
 
   function refresh() {
-    choice = readChoice();
+    if (!localOnly) choice = readChoice();
     applyChoice();
   }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkExpiry();
+  });
   window.addEventListener("storage", event => {
-    if (event.key === key || event.key === null) refresh();
+    if (event.key === key || event.key === null) {
+      localOnly = false;
+      refresh();
+    }
   });
   window.addEventListener("pageshow", event => {
     if (event.persisted) refresh();
