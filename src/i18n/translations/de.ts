@@ -11,6 +11,7 @@ const de = {
     more: "Mehr",
     mainLabel: "Hauptnavigation",
     mobileLabel: "Mobile Navigation",
+    expandMenu: "Menü öffnen",
   },
 
   // -- Media consent --

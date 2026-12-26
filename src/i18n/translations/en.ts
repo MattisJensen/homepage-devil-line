@@ -13,6 +13,7 @@ const en: Translations = {
     more: "More",
     mainLabel: "Main navigation",
     mobileLabel: "Mobile navigation",
+    expandMenu: "Open menu",
   },
 
   // -- Media consent --

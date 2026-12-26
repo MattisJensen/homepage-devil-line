@@ -1,4 +1,5 @@
 ---
+import { Icon as MenuIcon } from "astro-icon/components";
 import { mobilePages, getNavigation } from "~/data/menus";
 import { t, type Language } from "~/i18n";
 import HomeIcon from "~/assets/icons/home.svg";
@@ -13,6 +14,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const items = getNavigation(lang, Astro.url.pathname, mobilePages);
+const currentIndex = items.findIndex(({ active, inSection }) => active || inSection);
+const { nav } = t(lang);
 const icons = {
     home: HomeIcon,
     events: EventsIcon,
@@ -23,10 +26,24 @@ const icons = {
 ---
 
 <nav
-    class="tab-bar lg:hidden fixed inset-x-3 z-50 mx-auto max-w-md rounded-full p-1"
-    aria-label={t(lang).nav.mobileLabel}
+    class="tab-bar lg:hidden fixed z-50 h-14 overflow-hidden rounded-full"
+    aria-label={nav.mobileLabel}
 >
-    <ul class="relative grid grid-cols-5">
+    <button
+        type="button"
+        class="absolute inset-0 grid place-items-center rounded-full text-stone-800 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-primary"
+        aria-label={nav.expandMenu}
+        aria-controls="mobile-tabs"
+        aria-expanded="true"
+        inert
+    >
+        <MenuIcon name="mdi:chevron-left" class="size-7" aria-hidden="true" />
+    </button>
+    <ul
+        id="mobile-tabs"
+        class="absolute inset-y-1 right-1 grid grid-cols-5"
+        style={currentIndex >= 0 ? { "--current-x": `${currentIndex * 100}%` } : undefined}
+    >
         {
             items.map(({ page, href, label, active, inSection }) => {
                 const Icon = icons[page];
@@ -35,7 +52,7 @@ const icons = {
                     <li>
                         <a
                             href={href}
-                            class="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
+                            class="relative flex h-full flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
                             aria-current={active ? "page" : inSection ? "location" : undefined}
                         >
                             <Icon class="block size-6 shrink-0" aria-hidden="true" />
@@ -49,8 +66,10 @@ const icons = {
 </nav>
 
 <script>
-    const tabs = document.querySelector<HTMLElement>(".tab-bar ul");
-    if (tabs) {
+    const bar = document.querySelector<HTMLElement>(".tab-bar");
+    const tabs = bar?.querySelector("ul");
+    const expand = bar?.querySelector("button");
+    if (bar && tabs && expand) {
         const links = tabs.querySelectorAll("a");
         let start: Touch | undefined;
         let bounds: DOMRect;
@@ -59,7 +78,52 @@ const icons = {
         function reset() {
             start = undefined;
             tabs?.removeAttribute("data-dragging");
+            tabs?.style.removeProperty("--glass-x");
         }
+
+        let openedAt = 0;
+        const setCollapsed = (collapsed: boolean) => {
+            if (tabs.inert === collapsed) return;
+            const restoreFocus = bar.contains(document.activeElement);
+            reset();
+            tabs.inert = collapsed;
+            expand.inert = !collapsed;
+            expand.setAttribute("aria-expanded", String(!collapsed));
+            bar.toggleAttribute("data-collapsed", collapsed);
+            if (restoreFocus) {
+                const current = tabs.querySelector<HTMLAnchorElement>("a[aria-current]") ?? links[0];
+                const target = collapsed ? expand : current;
+                target.focus({ preventScroll: true });
+            }
+        };
+
+        const updateOnScroll = () => {
+            const y = window.scrollY;
+            if (y <= 0) {
+                openedAt = 0;
+                setCollapsed(false);
+            } else if (openedAt === 0 ? y >= 40 : Math.abs(y - openedAt) >= 20) {
+                setCollapsed(true);
+            }
+        };
+
+        expand.addEventListener("click", () => {
+            openedAt = window.scrollY;
+            setCollapsed(false);
+        });
+        window.addEventListener("scroll", updateOnScroll, { passive: true });
+        window.addEventListener("pageshow", () => {
+            reset();
+            updateOnScroll();
+        });
+        updateOnScroll();
+
+        links.forEach((link, index) => {
+            link.addEventListener("click", (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                tabs.style.setProperty("--glass-x", `${index * 100}%`);
+            });
+        });
 
         tabs.addEventListener("touchstart", (event) => {
             reset();
@@ -94,18 +158,19 @@ const icons = {
             const index = Math.floor((clientX - bounds.left) / tabWidth);
             const target = links[index];
             if (!target || target.getAttribute("aria-current") === "page") return reset();
-            start = undefined;
-            tabs.style.setProperty("--glass-x", `${index * tabWidth}px`);
+            reset();
             target.click();
         });
 
         tabs.addEventListener("touchcancel", reset);
-        window.addEventListener("pageshow", reset);
     }
 </script>
 
 <style>
     .tab-bar {
+        --bar-width: min(100vw - 1.5rem, 28rem);
+        width: var(--bar-width);
+        right: calc((100% - var(--bar-width)) / 2);
         bottom: max(0.75rem, env(safe-area-inset-bottom));
         background: #fafaf9;
         border: 1px solid rgb(255 255 255 / 75%);
@@ -131,13 +196,24 @@ const icons = {
         }
     }
 
-    .tab-bar a[aria-current] {
-        color: #b91c1c;
-        background: rgb(12 10 9 / 8%);
+    .tab-bar[data-collapsed] {
+        width: 4rem;
+        right: 0.75rem;
+    }
+
+    .tab-bar [inert] {
+        opacity: 0;
+        visibility: hidden;
     }
 
     .tab-bar ul {
+        /* Keep the five tabs at full width while the shell slides over them. */
+        width: calc(var(--bar-width) - 0.5rem - 2px);
         touch-action: pan-y pinch-zoom;
+    }
+
+    .tab-bar a[aria-current] {
+        color: #b91c1c;
     }
 
     .tab-bar [data-dragging] a {
@@ -145,19 +221,46 @@ const icons = {
         scale: none;
     }
 
-    .tab-bar [data-dragging]::before {
+    .tab-bar ul::before {
         content: "";
         position: absolute;
         inset: 0 auto 0 0;
         width: 20%;
         border-radius: 999px;
         pointer-events: none;
-        transform: translateX(var(--glass-x)) scale(1.12, 1.08);
+        translate: var(--glass-x, var(--current-x, -110%));
+        background: rgb(12 10 9 / 8%);
+    }
+
+    .tab-bar [data-dragging]::before {
+        scale: 1.04 1.08;
         background: linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 15%));
         box-shadow:
             inset 1px 2px 3px white,
             inset -1px -2px 4px rgb(12 10 9 / 12%),
             0 2px 8px rgb(12 10 9 / 18%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .tab-bar {
+            transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), right 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .tab-bar :is(button, ul) {
+            transition: opacity 150ms ease-out 100ms;
+        }
+
+        .tab-bar [inert] {
+            transition: opacity 90ms ease-out, visibility 90ms;
+        }
+
+        .tab-bar ul::before {
+            transition: translate 180ms ease-out, scale 180ms ease-out, box-shadow 180ms ease-out;
+        }
+
+        .tab-bar [data-dragging]::before {
+            transition-property: scale, box-shadow;
+        }
     }
 
     @media (prefers-reduced-transparency: reduce) {
