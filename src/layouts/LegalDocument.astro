@@ -1,0 +1,24 @@
+---
+import Layout from "./Layout.astro";
+import Section from "~/components/Section.astro";
+import Article from "~/components/Article.astro";
+import { render, type CollectionEntry } from "astro:content";
+import type { Language } from "~/i18n";
+
+interface Props {
+  lang: Language;
+  entry: CollectionEntry<"legal" | "impressum">;
+}
+
+const { lang, entry } = Astro.props;
+const { title, description } = entry.data;
+const { Content } = await render(entry);
+---
+
+<Layout lang={lang} title={title} description={description}>
+  <Section>
+    <Article contain>
+      <Content />
+    </Article>
+  </Section>
+</Layout>

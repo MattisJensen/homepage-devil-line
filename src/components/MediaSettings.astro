@@ -1,5 +1,5 @@
 ---
-import { t, type Language } from "~/i18n";
+import { localizedPath, t, type Language } from "~/i18n";
 
 interface Props {
   lang: Language;
@@ -7,6 +7,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const txt = t(lang);
+const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cookies-and-local-storage";
 ---
 
 <button hidden type="button" data-media-settings aria-haspopup="dialog" class="cursor-pointer underline underline-offset-4 hover:text-white">
@@ -42,7 +43,7 @@ const txt = t(lang);
         ))}
       </div>
       <div class="space-y-2 text-[0.8125rem] text-stone-700">
-        <p>{txt.media.description} <a class="font-medium underline underline-offset-2" href={`/${lang}/privacy-policy/#${lang === "de" ? "cookies-und-lokale-speicherung" : "cookies-and-local-storage"}`}>{txt.footer.privacyPolicy}</a></p>
+        <p>{txt.media.description} <a class="font-medium underline underline-offset-2" href={`${localizedPath(lang, "/privacy-policy")}/#${storageSection}`}>{txt.footer.privacyPolicy}</a></p>
         <p>{txt.media.duration}</p>
       </div>
     </div>

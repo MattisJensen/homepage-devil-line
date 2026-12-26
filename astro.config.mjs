@@ -1,8 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-import alpinejs from "@astrojs/alpinejs";
-import playformInline from "@playform/inline";
 import mdx from "@astrojs/mdx";
 import { unified } from "@astrojs/markdown-remark";
 import icon from "astro-icon";
@@ -11,7 +9,6 @@ import icon from "astro-icon";
 export default defineConfig({
     site: "https://devil-line.com",
     base: "/",
-    // trailingSlash: 'always',
     redirects: {
         "/": "/de",
         "/events": "/de/events",
@@ -30,12 +27,6 @@ export default defineConfig({
         }),
     },
     integrations: [
-        alpinejs(),
-        playformInline({
-            Beasties: {
-                pruneSource: false,
-            },
-        }),
         mdx(),
         icon({
             iconDir: "src/assets/icons",

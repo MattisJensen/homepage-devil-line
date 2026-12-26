@@ -1,91 +1,45 @@
 ---
-import { getMainMenu } from "~/data/menus";
-import { t, defaultLanguage, type Language } from "~/i18n";
-
-import homeRaw from "~/assets/icons/home.svg?raw";
-import eventsRaw from "~/assets/icons/events.svg?raw";
-import spotsRaw from "~/assets/icons/spots.svg?raw";
-import videosRaw from "~/assets/icons/videos.svg?raw";
-import moreRaw from "~/assets/icons/more.svg?raw";
+import { mobilePages, getNavigation } from "~/data/menus";
+import { t, type Language } from "~/i18n";
+import HomeIcon from "~/assets/icons/home.svg";
+import EventsIcon from "~/assets/icons/events.svg";
+import SpotsIcon from "~/assets/icons/spots.svg";
+import VideosIcon from "~/assets/icons/videos.svg";
+import MoreIcon from "~/assets/icons/more.svg";
 
 interface Props {
-    lang?: Language;
+    lang: Language;
 }
 
-const { lang = defaultLanguage } = Astro.props;
-const menuMain = getMainMenu(lang);
-const mobileMenu = menuMain.map((item) =>
-    item.url.endsWith("/contact")
-        ? { ...item, name: t(lang).more.pageTitle, url: `/${lang}/more` }
-        : item,
-);
-
-const rmTrailingSlash = (path: string): string =>
-    path.endsWith("/") && path.length > 1 ? path.slice(0, -1) : path;
-
-const pathname = rmTrailingSlash(Astro.url.pathname);
-
-const processIcon = (raw: string): string => {
-    let svg = raw
-        .replace(/<\?xml[^?]*\?>/g, "")
-        .replace(/<!DOCTYPE[^>]*>/g, "")
-        .replace(/stroke="#000000"/g, 'stroke="currentColor"')
-        .replace(/stroke:black/g, "stroke:currentColor")
-        .trim();
-    // Strip hardcoded w/h from the <svg> opening tag; inject size class
-    svg = svg.replace(/<svg([^>]*)>/, (_, attrs: string) => {
-        const cleaned = attrs
-            .replace(/\s+width="[^"]*"/, "")
-            .replace(/\s+height="[^"]*"/, "");
-        return `<svg${cleaned} class="size-full">`;
-    });
-    return svg;
-};
-
-const icons: Record<string, string> = {
-    home: processIcon(homeRaw),
-    events: processIcon(eventsRaw),
-    spots: processIcon(spotsRaw),
-    videos: processIcon(videosRaw),
-    more: processIcon(moreRaw),
-};
-
-const getIconKey = (url: string): string => {
-    if (url.endsWith("/more")) return "more";
-    if (url.endsWith("/events")) return "events";
-    if (url.endsWith("/spots")) return "spots";
-    if (url.endsWith("/videos")) return "videos";
-    return "home";
+const { lang } = Astro.props;
+const items = getNavigation(lang, Astro.url.pathname, mobilePages);
+const icons = {
+    home: HomeIcon,
+    events: EventsIcon,
+    spots: SpotsIcon,
+    videos: VideosIcon,
+    more: MoreIcon,
 };
 ---
 
 <nav
     class="tab-bar lg:hidden fixed inset-x-3 z-50 mx-auto max-w-md rounded-full p-1.5"
-    aria-label={lang === "de" ? "Hauptnavigation" : "Main navigation"}
+    aria-label={t(lang).nav.mobileLabel}
 >
     <ul class="grid grid-cols-5">
         {
-            mobileMenu.map((item) => {
-                const current = pathname === item.url;
-                const inSection =
-                    (item.url.endsWith("/events") && pathname.startsWith(item.url + "/")) ||
-                    (item.url.endsWith("/more") &&
-                        ["contact", "impressum", "privacy-policy"].includes(pathname.split("/")[2]));
-                const iconKey = getIconKey(item.url);
+            items.map(({ page, href, label, active, inSection }) => {
+                const Icon = icons[page];
 
                 return (
                     <li>
                         <a
-                            href={item.url}
+                            href={href}
                             class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
-                            aria-current={current ? "page" : inSection ? "location" : undefined}
+                            aria-current={active ? "page" : inSection ? "location" : undefined}
                         >
-                            <span
-                                class="block size-6 shrink-0"
-                                aria-hidden="true"
-                                set:html={icons[iconKey]}
-                            />
-                            <span class="leading-none">{item.name}</span>
+                            <Icon class="block size-6 shrink-0" aria-hidden="true" />
+                            <span class="leading-none">{label}</span>
                         </a>
                     </li>
                 );

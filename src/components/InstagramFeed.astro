@@ -1,7 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { getPosts } from "~/data/instagram.mjs";
-import { socialMedia } from "~/data/config";
+import { getPosts, instagramProfileUrl, instagramUsername } from "~/data/instagram.mjs";
 import { t, type Language } from "~/i18n";
 
 interface Props {
@@ -16,9 +15,9 @@ const posts = await getPosts();
 <section class="container py-12 sm:py-16" aria-labelledby="instagram-title">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <h2 id="instagram-title" class="font-black">{txt.title}</h2>
-    <a class="button button-outline gap-2" href={socialMedia.instagram.url} target="_blank" rel="noopener noreferrer">
+    <a class="button button-outline gap-2" href={instagramProfileUrl} target="_blank" rel="noopener noreferrer">
       <Icon name="mdi:instagram" class="size-5" />
-      @teamdevilline ↗
+      @{instagramUsername} ↗
     </a>
   </div>
   {posts.length > 0 && (

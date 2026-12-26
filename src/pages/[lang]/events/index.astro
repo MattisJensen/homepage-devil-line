@@ -1,20 +1,20 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Heading from "~/components/Heading.astro";
 import { Picture } from "astro:assets";
-import { getStaticLangPaths, t, localizedPath, type Language } from "~/i18n";
+import { getStaticLangPaths, t, localizedPath } from "~/i18n";
 import Badge from "~/components/Badge.astro";
 
 // Images
 import FjordOpening from "~/assets/images/fjord-opening.jpeg";
 import Foil03 from "~/assets/images/training/foil03.jpg";
 
-export function getStaticPaths() {
-  return getStaticLangPaths();
-}
+export const getStaticPaths = getStaticLangPaths;
 
-const lang = Astro.params.lang as Language;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { lang } = Astro.props;
 const txt = t(lang);
 
 const allEvents = [
@@ -62,7 +62,6 @@ const events = allEvents.sort((a, b) => {
 <Layout
   lang={lang}
   title={txt.events.pageTitle}
-  pageTitle={txt.events.pageTitle}
   description={txt.events.metaDescription}
 >
   <Section class:list={"bg-white"}>

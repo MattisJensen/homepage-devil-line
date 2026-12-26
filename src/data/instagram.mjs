@@ -1,11 +1,14 @@
 import sharp from "sharp";
 
+export const instagramUsername = "teamdevilline";
+export const instagramProfileUrl = `https://www.instagram.com/${instagramUsername}/`;
+
 const endpoint = new URL("https://graph.instagram.com/v25.0/me/media");
 endpoint.searchParams.set("fields", "id,username,media_type,media_url,thumbnail_url,permalink,caption");
 endpoint.searchParams.set("limit", "6");
 
 async function getPreview(post, request) {
-  if (!/^\d{1,32}$/.test(post.id) || post.username !== "teamdevilline") return;
+  if (!/^\d{1,32}$/.test(post.id) || post.username !== instagramUsername) return;
   const link = new URL(post.permalink);
   if (link.origin !== "https://www.instagram.com" ||
       !/^\/(?:[\w.]+\/)?(?:p|reel|tv)\/[\w-]+\/?$/.test(link.pathname)) return;
@@ -58,6 +61,7 @@ export async function fetchPosts(token, request = fetch) {
 }
 
 // Both language pages and the static image routes use the same build snapshot.
+/** @type {ReturnType<typeof fetchPosts> | undefined} */
 let snapshot;
 export function getPosts() {
   return snapshot ??= fetchPosts(process.env.INSTAGRAM_ACCESS_TOKEN);

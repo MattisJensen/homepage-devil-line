@@ -1,22 +1,32 @@
-import { t, type Language } from "~/i18n";
+import { localizedPath, normalizePathname, t, type Language } from "~/i18n";
 
-export interface MenuItem {
-  name: string;
-  url: string;
-  highlighted: boolean;
-}
+const navigationPaths = {
+  home: "/",
+  events: "/events",
+  spots: "/spots",
+  videos: "/videos",
+  contact: "/contact",
+  more: "/more",
+};
 
-export function getMainMenu(lang: Language): MenuItem[] {
-  const txt = t(lang);
-  return [
-    { name: txt.nav.home, url: `/${lang}`, highlighted: false },
-    { name: txt.nav.events, url: `/${lang}/events`, highlighted: false },
-    { name: txt.nav.spots, url: `/${lang}/spots`, highlighted: false },
-    { name: txt.nav.videos, url: `/${lang}/videos`, highlighted: false },
-    { name: txt.nav.contact, url: `/${lang}/contact`, highlighted: false },
-  ];
-}
+type NavigationPage = keyof typeof navigationPaths;
 
-export function getHomePath(lang: Language): string {
-  return `/${lang}`;
+const primaryPages = ["home", "events", "spots", "videos"] as const;
+export const desktopPages = [...primaryPages, "contact"] as const;
+export const mobilePages = [...primaryPages, "more"] as const;
+
+export function getNavigation<Page extends NavigationPage>(lang: Language, pathname: string, pages: readonly Page[]) {
+  const currentPath = normalizePathname(pathname);
+  const { nav } = t(lang);
+
+  return pages.map((page) => {
+    const href = localizedPath(lang, navigationPaths[page]);
+    const active = currentPath === href;
+    const inSection =
+      (page === "events" && currentPath.startsWith(`${href}/`)) ||
+      (page === "more" && ["/contact", "/impressum", "/privacy-policy"].some(
+        (path) => currentPath === localizedPath(lang, path),
+      ));
+    return { page, href, label: nav[page], active, inSection };
+  });
 }

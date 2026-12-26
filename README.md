@@ -4,34 +4,29 @@ Astro-based static website for Devil-Line Windsurfing.
 
 ## Requirements
 
-- Node.js 20+
-- pnpm
+- Node.js 24 LTS (used by GitHub Pages)
+- pnpm 12 (exact version in `package.json`)
 
 ## Development
 
-Install dependencies:
+Install dependencies and start the local dev server.
 
 ```sh
-node --version
-
-pnpm install
-```
-
-Start local dev server:
-
-```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
 ## Build
 
-Create production build:
+Check types, run tests, and create a production build.
 
 ```sh
+pnpm check
 pnpm build
+pnpm test
 ```
 
-Preview production build locally:
+Preview the production build locally.
 
 ```sh
 pnpm preview
@@ -56,11 +51,6 @@ The homepage links to [@teamdevilline](https://www.instagram.com/teamdevilline/)
 
 YouTube and Google Maps are off by default. Open the media settings from a placeholder or the footer. The browser remembers each choice for 180 days. Changing it removes disallowed frames immediately. With browser storage blocked, choices apply only on the current page. With JavaScript disabled, direct external links are still available.
 
-Run the production checks with Node 24 after building.
-
-```sh
-pnpm build
-node --test tests/*.test.mjs
-```
+Run `pnpm test` after `pnpm build` so the media tests can inspect the generated pages in `dist/`.
 
 For browser checks, open the Spots page with cleared site data and inspect network requests. Check that neither provider loads before consent or after rejection. Enable each service separately, switch languages and withdraw consent in the footer. Check that only permitted frames remain.

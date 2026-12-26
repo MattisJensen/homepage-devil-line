@@ -10,8 +10,9 @@ const en: Translations = {
     spots: "Spots",
     videos: "Videos",
     contact: "Contact",
-    openMenu: "Open main menu",
-    closeMenu: "Close menu",
+    more: "More",
+    mainLabel: "Main navigation",
+    mobileLabel: "Mobile navigation",
   },
 
   // -- Media consent --
@@ -112,12 +113,6 @@ const en: Translations = {
       "Contact Devil-Line Windsurfing – we'd love to hear from you.",
     heading: "Contact",
     description: "For questions or inquiries, we're happy to help.",
-    form: {
-      name: "Name",
-      email: "Email",
-      message: "Message",
-      submit: "Send",
-    },
   },
 
   // -- Events Listing --
@@ -345,8 +340,7 @@ const en: Translations = {
       "Videos from Devil-Line Windsurfing – sessions, events and more.",
     heading: "Discover our Videos",
     errorMessage:
-      "Unable to load YouTube videos. Please try again later.",
-    noVideos: "No videos found.",
+      "The latest videos are temporarily unavailable. Visit our YouTube channel for more.",
     subscribe: "Subscribe",
   },
 
@@ -359,10 +353,6 @@ const en: Translations = {
     pagesLabel: "Pages",
     languageLabel: "Language",
     contactLabel: "Contact",
-    languageOptions: {
-      de: "German",
-      en: "English",
-    },
   },
 };
 

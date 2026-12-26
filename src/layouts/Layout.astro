@@ -1,20 +1,33 @@
 ---
 import "~/styles/global.css";
+import { getImage } from "astro:assets";
+import tandem from "~/assets/images/tandem.jpeg";
 import Header from "~/components/Header.astro";
 import Footer from "~/components/Footer.astro";
 import MobileTabBar from "~/components/MobileTabBar.astro";
 import { themeColor, siteName } from "~/data/config";
-import { defaultLanguage, type Language } from "~/i18n";
+import { defaultLanguage, languages, switchLanguagePath, t, type Language } from "~/i18n";
 
 interface Props {
-  lang?: Language;
-  pageTitle: string;
-  title: string;
-  description?: string;
+    lang: Language;
+    title: string;
+    description?: string;
+    noindex?: boolean;
 }
 
-const { lang = defaultLanguage, pageTitle, title, description } = Astro.props;
-const baseUrl = `${Astro.url.protocol}//${Astro.url.host}`;
+const { lang, title, description, noindex = false } = Astro.props;
+const site = Astro.site ?? Astro.url;
+const pageUrl = new URL(Astro.url.pathname, site);
+const alternateUrl = (language: Language) =>
+    new URL(`${switchLanguagePath(pageUrl.pathname, language)}/`, site);
+const socialImage = noindex ? undefined : await getImage({
+    src: tandem,
+    width: 1200,
+    height: 630,
+    fit: "cover",
+    format: "jpg",
+});
+const { locale, home } = t(lang);
 ---
 
 <!doctype html>
@@ -23,50 +36,29 @@ const baseUrl = `${Astro.url.protocol}//${Astro.url.host}`;
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content={themeColor} />
-        <meta name="description" content={description} />
-        <meta name="robots" content="index,follow" />
-        <meta name="googlebot" content="index,follow" />
-        <link rel="author" href="humans.txt" />
+        {description && <meta name="description" content={description} />}
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>{title}</title>
 
-        <!-- <link
-			rel="apple-touch-icon"
-			sizes="180x180"
-			href="/images/favicon/apple-touch-icon.png"
-		/>
-		<link
-			rel="icon"
-			type="image/png"
-			sizes="32x32"
-			href="/images/favicon/favicon-32x32.png"
-		/>
-		<link
-			rel="icon"
-			type="image/png"
-			sizes="16x16"
-			href="/images/favicon/favicon-16x16.png"
-		/>
-		<link rel="manifest" href="/site.webmanifest" />
-		<link
-			rel="mask-icon"
-			href="/images/favicon/safari-pinned-tab.svg"
-			color="#E6F4FF"
-		/> -->
-        <meta name="msapplication-TileColor" content="#ffffff" />
-
-        <meta property="og:url" content={Astro.url} />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={title} />
-        <meta property="og:image" content={`${baseUrl}/images/og-image.jpg`} />
-        <meta property="og:description" content={description} />
-        <meta property="og:site_name" content={siteName} />
-        <meta property="og:locale" content={lang} />
-
-        <meta name="twitter:card" content="summary" />
-        <meta name="twitter:url" content={Astro.url} />
-        <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
-        <!-- <meta name="twitter:image" content={`${baseUrl}/images/og-image.jpg`} /> -->
-        <title>{pageTitle}</title>
+        {noindex && <meta name="robots" content="noindex" />}
+        {socialImage && (
+            <>
+                <link rel="canonical" href={pageUrl} />
+                {languages.map((language) => (
+                    <link rel="alternate" hreflang={language} href={alternateUrl(language)} />
+                ))}
+                <link rel="alternate" hreflang="x-default" href={alternateUrl(defaultLanguage)} />
+                <meta property="og:url" content={pageUrl} />
+                <meta property="og:type" content="website" />
+                <meta property="og:title" content={title} />
+                <meta property="og:image" content={new URL(socialImage.src, site)} />
+                <meta property="og:image:alt" content={home.heroImageAlt} />
+                {description && <meta property="og:description" content={description} />}
+                <meta property="og:site_name" content={siteName} />
+                <meta property="og:locale" content={locale.replace("-", "_")} />
+                <meta name="twitter:card" content="summary_large_image" />
+            </>
+        )}
     </head>
     <body>
         <Header lang={lang} />

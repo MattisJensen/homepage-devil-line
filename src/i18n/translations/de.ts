@@ -8,8 +8,9 @@ const de = {
     spots: "Spots",
     videos: "Videos",
     contact: "Kontakt",
-    openMenu: "Hauptmenü öffnen",
-    closeMenu: "Menü schließen",
+    more: "Mehr",
+    mainLabel: "Hauptnavigation",
+    mobileLabel: "Mobile Navigation",
   },
 
   // -- Media consent --
@@ -111,12 +112,6 @@ const de = {
     heading: "Kontakt",
     description:
       "Bei Fragen oder Anfragen stehen wir gerne zur Verfügung.",
-    form: {
-      name: "Name",
-      email: "Email",
-      message: "Nachricht",
-      submit: "Senden",
-    },
   },
 
   // -- Events Listing --
@@ -345,8 +340,7 @@ const de = {
       "Videos von Devil-Line Windsurfing – Sessions, Events und mehr.",
     heading: "Entdecke unsere Videos",
     errorMessage:
-      "Videos konnten nicht geladen werden. Bitte versuche es später erneut.",
-    noVideos: "Keine Videos gefunden.",
+      "Die neuesten Videos sind vorübergehend nicht verfügbar. Weitere Videos findest du auf unserem YouTube-Kanal.",
     subscribe: "Abonnieren",
   },
 
@@ -360,10 +354,6 @@ const de = {
     pagesLabel: "Seiten",
     languageLabel: "Sprache",
     contactLabel: "Kontakt",
-    languageOptions: {
-      de: "Deutsch",
-      en: "Englisch",
-    },
   },
 };
 
