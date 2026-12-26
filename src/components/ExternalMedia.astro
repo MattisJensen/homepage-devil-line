@@ -34,8 +34,9 @@ const link = video
       class="cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-black hover:bg-stone-200">
       {txt.configure}
     </button>
-    <a class="text-xs underline underline-offset-2" href={link} target="_blank" rel="noopener noreferrer">
-      {video ? txt.openVideo : txt.openMap} ↗
+    <a class="inline-flex items-center gap-1 text-xs underline underline-offset-2" href={link} target="_blank" rel="noopener noreferrer">
+      {video ? txt.openVideo : txt.openMap}
+      <Icon name="mdi:arrow-top-right" class="size-4 shrink-0" aria-hidden="true" />
     </a>
   </div>
   <template>

@@ -17,7 +17,8 @@ const txt = t(lang).instagram;
     <h2 id="instagram-title" class="font-black">{txt.title}</h2>
     <a class="button button-outline gap-2" href={instagramProfileUrl} target="_blank" rel="noopener noreferrer">
       <Icon name="mdi:instagram" class="size-5" />
-      @{instagramUsername} ↗
+      @{instagramUsername}
+      <Icon name="mdi:arrow-top-right" class="size-5 shrink-0" aria-hidden="true" />
     </a>
   </div>
   {posts.length > 0 && (
