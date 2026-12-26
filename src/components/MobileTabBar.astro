@@ -23,7 +23,7 @@ const icons = {
 ---
 
 <nav
-    class="tab-bar lg:hidden fixed inset-x-3 z-50 mx-auto max-w-md rounded-full p-1.5"
+    class="tab-bar lg:hidden fixed inset-x-3 z-50 mx-auto max-w-md rounded-full p-1"
     aria-label={t(lang).nav.mobileLabel}
 >
     <ul class="grid grid-cols-5">
@@ -35,7 +35,7 @@ const icons = {
                     <li>
                         <a
                             href={href}
-                            class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
+                            class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
                             aria-current={active ? "page" : inSection ? "location" : undefined}
                         >
                             <Icon class="block size-6 shrink-0" aria-hidden="true" />
@@ -54,17 +54,16 @@ const icons = {
         background: #fafaf9;
         border: 1px solid rgb(255 255 255 / 75%);
         box-shadow:
-            inset 0 1px 2px white,
-            inset 0 -2px 4px rgb(255 255 255 / 50%),
+            inset 0 1px 2px rgb(255 255 255 / 65%),
             0 0 0 1px rgb(12 10 9 / 8%),
-            0 6px 24px rgb(12 10 9 / 18%);
+            0 4px 16px rgb(12 10 9 / 14%);
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         .tab-bar {
-            background: linear-gradient(165deg, #ffffffe8, #ffffffa6 52%, #ffffffd9);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            backdrop-filter: blur(22px) saturate(180%);
+            background: rgb(255 255 255 / 82%);
+            -webkit-backdrop-filter: blur(24px) saturate(80%);
+            backdrop-filter: blur(24px) saturate(80%);
         }
     }
 
@@ -78,7 +77,6 @@ const icons = {
 
     .tab-bar a[aria-current] {
         color: #b91c1c;
-        background: linear-gradient(#fff4f3, #ffd8d5cc);
-        box-shadow: inset 0 1px 2px white, 0 1px 4px rgb(127 29 29 / 14%);
+        background: rgb(12 10 9 / 8%);
     }
 </style>
