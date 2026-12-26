@@ -21,7 +21,13 @@ const link = video
   : src.replace("/embed?", "/viewer?");
 ---
 
-<div class="grid min-h-full overflow-hidden rounded-lg bg-stone-900 text-white" data-service={service}>
+<div
+  class:list={[
+    "relative grid min-h-full overflow-hidden bg-stone-900 text-white",
+    video ? "rounded-t-lg" : "rounded-lg",
+  ]}
+  data-service={service}
+>
   <div data-media-placeholder class="flex flex-col items-center justify-center gap-2 px-4 py-3 text-center">
     <div class="flex items-center gap-1.5">
       <Icon name={video ? "mdi:youtube" : "mdi:map-marker-outline"} class="size-6" />
