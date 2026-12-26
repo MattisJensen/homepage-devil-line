@@ -1,4 +1,5 @@
 ---
+import { mediaServices } from "~/data/media";
 import { localizedPath, t, type Language } from "~/i18n";
 
 interface Props {
@@ -7,12 +8,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const txt = t(lang);
-const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cookies-and-local-storage";
+const privacyUrl = `${localizedPath(lang, "/privacy-policy")}/#${txt.media.storageSection}`;
 ---
 
-<button hidden type="button" data-media-settings aria-haspopup="dialog" class="cursor-pointer underline underline-offset-4 hover:text-white">
-  {txt.media.settings}
-</button>
 <dialog id="media-settings" aria-labelledby="media-title"
   class="m-auto w-[min(30rem,92vw)] max-h-[94dvh] rounded-3xl bg-white text-left text-sm text-brand-black shadow-xl backdrop:bg-black/50">
   <form method="dialog" class="grid max-h-[94dvh] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 p-4 sm:p-6">
@@ -29,7 +27,7 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
           </div>
           <p class="mt-1 text-xs text-stone-600">{txt.media.remember}</p>
         </div>
-        {(["youtube", "maps"] as const).map(service => (
+        {mediaServices.map(service => (
           <label class="flex cursor-pointer items-center justify-between gap-3 py-2.5">
             <span>
               <span class="block font-semibold">{txt.media[service]}</span>
@@ -43,7 +41,7 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
         ))}
       </div>
       <div class="space-y-2 text-[0.8125rem] text-stone-700">
-        <p>{txt.media.description} <a class="font-medium underline underline-offset-2" href={`${localizedPath(lang, "/privacy-policy")}/#${storageSection}`}>{txt.footer.privacyPolicy}</a></p>
+        <p>{txt.media.description} <a class="font-medium underline underline-offset-2" href={privacyUrl}>{txt.footer.privacyPolicy}</a></p>
         <p>{txt.media.duration}</p>
       </div>
     </div>
@@ -68,28 +66,21 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
 </style>
 
 <script>
-  const key = "devil-line.media.v1";
-  const lifetime = 180 * 24 * 60 * 60 * 1000;
+  import { denied, mediaStorageKey, parseMediaChoice, remainingConsentTime } from "~/data/media";
+
   const dialog = document.querySelector<HTMLDialogElement>("#media-settings")!;
   const youtube = dialog.querySelector<HTMLInputElement>("[name=youtube]")!;
   const maps = dialog.querySelector<HTMLInputElement>("[name=maps]")!;
 
-  const denied = { youtube: false, maps: false, saved: 0 };
   let localOnly = false;
   let expiryTimer: number;
 
   function readChoice() {
     try {
-      const choice = JSON.parse(localStorage.getItem(key) ?? "null");
-      if (typeof choice?.youtube === "boolean" && typeof choice.maps === "boolean" &&
-          Number.isFinite(choice.saved) && choice.saved <= Date.now() &&
-          Date.now() - choice.saved < lifetime) {
-        return { youtube: choice.youtube, maps: choice.maps, saved: choice.saved };
-      }
+      return parseMediaChoice(localStorage.getItem(mediaStorageKey));
     } catch {
-      // Storage may be disabled or unreadable.
+      return denied;
     }
-    return denied;
   }
 
   let choice = readChoice();
@@ -98,8 +89,8 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
     window.clearTimeout(expiryTimer);
     if (!choice.youtube && !choice.maps) return;
 
-    const remaining = choice.saved + lifetime - Date.now();
-    if (remaining <= 0 || remaining > lifetime) {
+    const remaining = remainingConsentTime(choice.saved);
+    if (remaining === 0) {
       choice = denied;
       applyChoice();
       return;
@@ -113,7 +104,7 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
       const service = container.dataset.service;
       const allowed = (service === "youtube" && choice.youtube) || (service === "maps" && choice.maps);
       const frame = container.querySelector("iframe");
-      container.querySelector("div")!.hidden = allowed;
+      container.querySelector<HTMLElement>("[data-media-placeholder]")!.hidden = allowed;
       if (!allowed) {
         frame?.remove();
       } else if (!frame) {
@@ -154,12 +145,12 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
       saved: Date.now(),
     };
     try {
-      localStorage.setItem(key, JSON.stringify(choice));
+      localStorage.setItem(mediaStorageKey, JSON.stringify(choice));
       localOnly = false;
     } catch {
       localOnly = true;
       // Keep the new settings on this page even if saving fails.
-      try { localStorage.removeItem(key); } catch { /* Storage is disabled. */ }
+      try { localStorage.removeItem(mediaStorageKey); } catch { /* Storage is disabled. */ }
     }
     applyChoice();
   });
@@ -172,7 +163,7 @@ const storageSection = lang === "de" ? "cookies-und-lokale-speicherung" : "cooki
     if (!document.hidden) checkExpiry();
   });
   window.addEventListener("storage", event => {
-    if (event.key === key || event.key === null) {
+    if (event.key === mediaStorageKey || event.key === null) {
       localOnly = false;
       refresh();
     }

@@ -1,7 +1,6 @@
 ---
 import { Picture } from "astro:assets";
 import { siteName } from "~/data/config";
-import MediaSettings from "./MediaSettings.astro";
 import WideImage from "./WideImage.astro";
 import {
   t,
@@ -57,7 +56,10 @@ import Devil from "~/assets/images/footer.avif";
         <a class="hover:text-white transition-colors" href={localizedPath(lang, "/privacy-policy")}>
           {txt.footer.privacyPolicy}
         </a>
-        <MediaSettings lang={lang} />
+        <button hidden type="button" data-media-settings aria-haspopup="dialog"
+          class="cursor-pointer underline underline-offset-4 hover:text-white">
+          {txt.media.settings}
+        </button>
       </div>
 
       <div

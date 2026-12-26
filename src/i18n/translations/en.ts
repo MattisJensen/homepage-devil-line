@@ -17,6 +17,7 @@ const en: Translations = {
 
   // -- Media consent --
   media: {
+    storageSection: "cookies-and-local-storage",
     settings: "Privacy settings",
     configure: "Change settings",
     blockedVideo: "Allow YouTube in your privacy settings to watch this video here.",

@@ -15,6 +15,7 @@ const de = {
 
   // -- Media consent --
   media: {
+    storageSection: "cookies-und-lokale-speicherung",
     settings: "Privatsphäre",
     configure: "Einstellungen ändern",
     blockedVideo: "Erlaube YouTube in den Einstellungen, um dieses Video hier anzusehen.",
