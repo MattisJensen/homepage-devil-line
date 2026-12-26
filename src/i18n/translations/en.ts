@@ -18,10 +18,10 @@ const en: Translations = {
   // -- Media consent --
   media: {
     storageSection: "cookies-and-local-storage",
-    settings: "Privacy settings",
+    settings: "Cookie settings",
     configure: "Change settings",
-    blockedVideo: "Allow YouTube in your privacy settings to watch this video here.",
-    blockedMap: "Allow Google Maps in your privacy settings to see this map here.",
+    blockedVideo: "Allow YouTube in your cookie settings to watch this video here.",
+    blockedMap: "Allow Google Maps in your cookie settings to see this map here.",
     close: "Close",
     necessary: "Necessary",
     always: "Always on",
@@ -31,7 +31,7 @@ const en: Translations = {
     youtubeDetail: "Play videos directly on this site.",
     mapsDetail: "Explore surf spots and hazards on an interactive map.",
     description: "With your consent, Google receives your IP address and may use cookies for analytics and transfer data to the US.",
-    duration: "Change or withdraw consent anytime under “Privacy settings” in the footer.",
+    duration: "Change or withdraw consent anytime under “Cookies” in the footer.",
     allow: "Allow all",
     deny: "Necessary only",
     save: "Save selection",

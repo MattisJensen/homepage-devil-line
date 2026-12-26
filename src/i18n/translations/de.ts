@@ -16,7 +16,7 @@ const de = {
   // -- Media consent --
   media: {
     storageSection: "cookies-und-lokale-speicherung",
-    settings: "Privatsphäre",
+    settings: "Cookie-Einstellungen",
     configure: "Einstellungen ändern",
     blockedVideo: "Erlaube YouTube in den Einstellungen, um dieses Video hier anzusehen.",
     blockedMap: "Erlaube Google Maps in den Einstellungen, um diese Karte hier zu sehen.",
@@ -29,7 +29,7 @@ const de = {
     youtubeDetail: "Videos direkt auf dieser Website abspielen.",
     mapsDetail: "Surfspots und Gefahrenstellen auf der Karte erkunden.",
     description: "Bei Zustimmung erhält Google deine IP-Adresse und kann Cookies zur Analyse nutzen und Daten in die USA übertragen.",
-    duration: "Jederzeit unter „Privatsphäre“ am Seitenende widerrufbar.",
+    duration: "Jederzeit unter „Cookies“ am Seitenende widerrufbar.",
     allow: "Alle erlauben",
     deny: "Nur Notwendiges",
     save: "Auswahl speichern",
