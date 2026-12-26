@@ -1,5 +1,8 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
+import { Picture } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import Tandem from "~/assets/images/tandem.jpeg";
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Heading from "~/components/Heading.astro";
@@ -25,77 +28,51 @@ const moreTxt = txt.more;
   title={moreTxt.pageTitle}
   description={moreTxt.metaDescription}
 >
-  <Section class="relative overflow-hidden">
-    <div
-      class="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-brand-surface to-transparent"
-      aria-hidden="true"
-    >
-    </div>
-
-    <Heading class="!mb-10 !space-y-0 relative">
+  <Section>
+    <Heading class="!mb-10">
       <h1 slot="heading-title" class="font-black">{moreTxt.heading}</h1>
-      <p slot="heading-content" class="!mt-0">{moreTxt.subtitle}</p>
+      <p slot="heading-content">{moreTxt.subtitle}</p>
     </Heading>
 
-    <div class="mx-auto grid w-full max-w-3xl gap-4 md:gap-5 relative">
-      <section
-        class="rounded-xl border border-brand-muted bg-brand-surface/80 p-4 shadow-lg shadow-brand-black/5"
+    <div class="mx-auto grid max-w-3xl gap-5 md:grid-cols-2">
+      <a
+        href={localizedPath(lang, "/contact")}
+        class="group relative isolate flex min-h-48 items-end overflow-hidden rounded-lg bg-brand-black p-6 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
       >
-        <h3
-          class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent"
-        >
-          {moreTxt.pagesLabel}
-        </h3>
-        <a
-          href={localizedPath(lang, "/contact")}
-          class="group flex items-center justify-between rounded-xl border border-brand-muted bg-brand-white px-4 py-3 transition-colors hover:bg-brand-surface"
-        >
-          <span class="flex items-center gap-3">
-            <span class="text-sm font-semibold text-brand-black"
-                >{moreTxt.contactLabel}</span
-            >
+        <Picture
+          src={Tandem}
+          alt=""
+          formats={["avif", "webp"]}
+          widths={[400, 800]}
+          sizes="(min-width: 768px) 374px, 100vw"
+          class="absolute inset-0 -z-10 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+        />
+        <span class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-black/90 via-brand-black/20 to-transparent"></span>
+        <span class="flex w-full items-center justify-between gap-4">
+          <span class="text-2xl font-bold tracking-tight">{moreTxt.contactLabel}</span>
+          <span class="grid size-11 place-items-center rounded-full bg-brand-primary">
+            <Icon name="mdi:arrow-top-right" class="size-6" aria-hidden="true" />
           </span>
-          <svg
-            class="size-4 text-brand-accent transition-transform group-hover:translate-x-0.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M9 6l6 6-6 6"></path>
-          </svg>
-        </a>
-      </section>
+        </span>
+      </a>
 
-      <section
-        class="rounded-xl border border-brand-muted bg-brand-surface/80 p-4 shadow-lg shadow-brand-black/5"
-      >
-        <div class="mb-4 flex items-center gap-3">
-          <h3
-            class="text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent"
-          >
-            {moreTxt.languageLabel}
-          </h3>
-        </div>
-
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <section class="rounded-lg bg-brand-surface p-6">
+        <h2 class="mb-4 flex items-center gap-3 text-2xl!">
+          <Icon name="mdi:earth" class="size-6 text-brand-primary" aria-hidden="true" />
+          {moreTxt.languageLabel}
+        </h2>
+        <div class="divide-y divide-brand-muted">
           {
             languages.map((l) => (
               <a
                 href={switchLanguagePath(Astro.url.pathname, l)}
                 hreflang={l}
                 lang={l}
-                class={`inline-flex items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                  l === lang
-                    ? "bg-brand-primary text-white"
-                    : "bg-brand-white text-brand-accent ring-1 ring-brand-muted hover:bg-brand-muted/60 hover:text-brand-black"
-                }`}
+                aria-current={l === lang ? "page" : undefined}
+                class="flex min-h-12 items-center justify-between gap-3 font-semibold transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-brand-primary aria-[current=page]:text-red-700"
               >
                 {languageNames[l]}
+                {l === lang && <Icon name="mdi:check" class="size-5" aria-hidden="true" />}
               </a>
             ))
           }
