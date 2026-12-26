@@ -26,7 +26,7 @@ const icons = {
     class="tab-bar lg:hidden fixed inset-x-3 z-50 mx-auto max-w-md rounded-full p-1"
     aria-label={t(lang).nav.mobileLabel}
 >
-    <ul class="grid grid-cols-5">
+    <ul class="relative grid grid-cols-5">
         {
             items.map(({ page, href, label, active, inSection }) => {
                 const Icon = icons[page];
@@ -35,7 +35,7 @@ const icons = {
                     <li>
                         <a
                             href={href}
-                            class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
+                            class="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
                             aria-current={active ? "page" : inSection ? "location" : undefined}
                         >
                             <Icon class="block size-6 shrink-0" aria-hidden="true" />
@@ -47,6 +47,62 @@ const icons = {
         }
     </ul>
 </nav>
+
+<script>
+    const tabs = document.querySelector<HTMLElement>(".tab-bar ul");
+    if (tabs) {
+        const links = tabs.querySelectorAll("a");
+        let start: Touch | undefined;
+        let bounds: DOMRect;
+        let tabWidth = 0;
+
+        function reset() {
+            start = undefined;
+            tabs?.removeAttribute("data-dragging");
+        }
+
+        tabs.addEventListener("touchstart", (event) => {
+            reset();
+            if (event.touches.length !== 1) return;
+            start = event.touches[0];
+            bounds = tabs.getBoundingClientRect();
+            tabWidth = bounds.width / links.length;
+        }, { passive: true });
+
+        tabs.addEventListener("touchmove", (event) => {
+            if (!start) return;
+            if (event.touches.length !== 1) return reset();
+            const touch = event.touches[0];
+            if (!tabs.hasAttribute("data-dragging")) {
+                const dx = Math.abs(touch.clientX - start.clientX);
+                const dy = Math.abs(touch.clientY - start.clientY);
+                if (dx < 8 || dx <= dy) return;
+                tabs.setAttribute("data-dragging", "");
+            }
+
+            const offset = touch.clientX - bounds.left - tabWidth / 2;
+            const x = Math.max(0, Math.min(offset, tabWidth * (links.length - 1)));
+            tabs.style.setProperty("--glass-x", `${x}px`);
+        }, { passive: true });
+
+        tabs.addEventListener("touchend", (event) => {
+            if (!start || !tabs.hasAttribute("data-dragging")) return reset();
+            // Suppress the tap on the link where the drag started.
+            event.preventDefault();
+            const { clientX, clientY } = event.changedTouches[0];
+            if (clientY < bounds.top || clientY > bounds.bottom) return reset();
+            const index = Math.floor((clientX - bounds.left) / tabWidth);
+            const target = links[index];
+            if (!target || target.getAttribute("aria-current") === "page") return reset();
+            start = undefined;
+            tabs.style.setProperty("--glass-x", `${index * tabWidth}px`);
+            target.click();
+        });
+
+        tabs.addEventListener("touchcancel", reset);
+        window.addEventListener("pageshow", reset);
+    }
+</script>
 
 <style>
     .tab-bar {
@@ -78,5 +134,35 @@ const icons = {
     .tab-bar a[aria-current] {
         color: #b91c1c;
         background: rgb(12 10 9 / 8%);
+    }
+
+    .tab-bar ul {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .tab-bar [data-dragging] a {
+        background: transparent;
+        scale: none;
+    }
+
+    .tab-bar [data-dragging]::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 20%;
+        border-radius: 999px;
+        pointer-events: none;
+        transform: translateX(var(--glass-x)) scale(1.12, 1.08);
+        background: linear-gradient(155deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 15%));
+        box-shadow:
+            inset 1px 2px 3px white,
+            inset -1px -2px 4px rgb(12 10 9 / 12%),
+            0 2px 8px rgb(12 10 9 / 18%);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .tab-bar [data-dragging]::before {
+            background: #e7e5e4;
+        }
     }
 </style>
