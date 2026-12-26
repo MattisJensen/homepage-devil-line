@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { fetchPosts } from "../src/data/instagram.mjs";
+import { fetchPosts } from "../src/data/instagram.ts";
 
 const post = {
   id: "123",

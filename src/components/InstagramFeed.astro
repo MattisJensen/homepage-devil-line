@@ -1,15 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
-import { getPosts, instagramProfileUrl, instagramUsername } from "~/data/instagram.mjs";
+import { instagramProfileUrl, instagramUsername, type InstagramPost } from "~/data/instagram";
 import { t, type Language } from "~/i18n";
 
 interface Props {
   lang: Language;
+  posts: InstagramPost[];
 }
 
-const { lang } = Astro.props;
+const { lang, posts } = Astro.props;
 const txt = t(lang).instagram;
-const posts = await getPosts();
 ---
 
 <section class="container py-12 sm:py-16" aria-labelledby="instagram-title">

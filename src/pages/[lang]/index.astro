@@ -1,6 +1,7 @@
 ---
-import InstagramFeed from "~/components/InstagramFeed.astro";
 import type { InferGetStaticPropsType } from "astro";
+import InstagramFeed from "~/components/InstagramFeed.astro";
+import { getInstagramPosts } from "~/data/instagram";
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Hero from "~/components/Hero.astro";
@@ -20,10 +21,16 @@ import TeamPeer from "~/assets/images/team/peer.avif";
 import TeamMattis from "~/assets/images/team/mattis.avif";
 import TeamKnipsi from "~/assets/images/team/knipsi.avif";
 
-export const getStaticPaths = getStaticLangPaths;
+export async function getStaticPaths() {
+  const posts = await getInstagramPosts();
+  return getStaticLangPaths().map(({ params, props }) => ({
+    params,
+    props: { ...props, posts },
+  }));
+}
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { lang } = Astro.props;
+const { lang, posts } = Astro.props;
 const txt = t(lang);
 ---
 
@@ -156,5 +163,5 @@ const txt = t(lang);
     </Grid4>
   </Section>
 
-  <InstagramFeed lang={lang} />
+  <InstagramFeed lang={lang} posts={posts} />
 </Layout>
