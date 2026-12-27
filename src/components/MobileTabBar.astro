@@ -87,7 +87,7 @@ const icons = {
             tabs?.style.removeProperty("--glass-x");
         }
 
-        let openedAt = 0;
+        let scrollAnchor = 0;
         const setCollapsed = (collapsed: boolean) => {
             if (tabs.inert === collapsed) return;
             const restoreFocus = bar.contains(document.activeElement);
@@ -104,17 +104,17 @@ const icons = {
         };
 
         const updateOnScroll = () => {
-            const y = window.scrollY;
-            if (y <= 0) {
-                openedAt = 0;
+            const y = Math.max(0, window.scrollY);
+            scrollAnchor = Math.min(scrollAnchor, y);
+            if (y === 0) {
                 setCollapsed(false);
-            } else if (Math.abs(y - openedAt) >= 160) {
+            } else if (y - scrollAnchor >= 160) {
                 setCollapsed(true);
             }
         };
 
         expand.addEventListener("click", () => {
-            openedAt = window.scrollY;
+            scrollAnchor = window.scrollY;
             setCollapsed(false);
         });
         window.addEventListener("scroll", updateOnScroll, { passive: true });
