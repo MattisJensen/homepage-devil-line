@@ -42,7 +42,11 @@ const icons = {
         class="tab-bar relative max-lg:mx-auto rounded-full"
         aria-label={desktop ? nav.mainLabel : nav.mobileLabel}
     >
-        {desktop && <MenuIcon name="mdi:drag-horizontal" class="drag-grip" aria-hidden="true" />}
+        {desktop && (
+            <span class="drag-grip" aria-hidden="true">
+                <MenuIcon name="mdi:drag-horizontal" />
+            </span>
+        )}
         {!desktop && (
             <button
                 type="button"
@@ -233,6 +237,12 @@ const icons = {
         bottom: 100%;
         left: 50%;
         translate: -50% 0;
+        padding-bottom: 0.25rem;
+        visibility: hidden;
+    }
+
+    .drag-grip svg {
+        display: block;
         width: 2.5rem;
         height: 1.5rem;
         padding: 0.125rem;
@@ -240,7 +250,6 @@ const icons = {
         background: #fafaf9;
         color: #57534e;
         box-shadow: var(--shadow);
-        visibility: hidden;
     }
 
     .desktop-tabs .tab-bar:hover .drag-grip {
@@ -250,6 +259,7 @@ const icons = {
     .desktop-tabs[data-pin^="top"] .drag-grip {
         bottom: auto;
         top: 100%;
+        padding: 0.25rem 0 0;
     }
 
     .desktop-tabs[data-pin^="center"] .tab-bar {
@@ -258,19 +268,18 @@ const icons = {
     }
 
     .desktop-tabs[data-pin^="center"] .drag-grip {
-        bottom: auto;
-        top: 50%;
-        translate: 0 -50%;
-        rotate: 90deg;
+        bottom: 50%;
+        transform-origin: bottom center;
     }
 
     .desktop-tabs[data-pin="center-left"] .drag-grip {
-        left: calc(100% - 0.5rem);
+        left: 100%;
+        rotate: 90deg;
     }
 
     .desktop-tabs[data-pin="center-right"] .drag-grip {
-        left: auto;
-        right: calc(100% - 0.5rem);
+        left: 0;
+        rotate: -90deg;
     }
 
     .desktop-tabs[data-pin^="center"] ul {
