@@ -145,9 +145,11 @@
     --tw-prose-td-borders: var(--color-gray-200);
 }
 
-@media (width < 64rem) {
-    html {
-        scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+html {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+
+    @variant lg {
+        scroll-padding-bottom: 7rem;
     }
 }
 

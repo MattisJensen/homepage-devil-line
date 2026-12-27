@@ -5,7 +5,7 @@ import tandem from "~/assets/images/tandem.jpeg";
 import Header from "~/components/Header.astro";
 import Footer from "~/components/Footer.astro";
 import MediaSettings from "~/components/MediaSettings.astro";
-import MobileTabBar from "~/components/MobileTabBar.astro";
+import TabBar from "~/components/TabBar.astro";
 import { themeColor, siteName } from "~/data/config";
 import { defaultLanguage, languages, switchLanguagePath, t, type Language } from "~/i18n";
 
@@ -63,11 +63,12 @@ const { locale, home } = t(lang);
     </head>
     <body>
         <Header lang={lang} />
+        <TabBar lang={lang} desktop />
         <main class="pb-0">
             <slot />
         </main>
         <Footer lang={lang} />
-        <MobileTabBar lang={lang} />
+        <TabBar lang={lang} />
         <MediaSettings lang={lang} />
     </body>
 </html>

@@ -1,77 +1,27 @@
 ---
 import { Picture } from "astro:assets";
 import logo from "~/assets/images/logo-text.png";
-import { desktopPages, getNavigation } from "~/data/menus";
-import { languages, languageNames, localizedPath, switchLanguagePath, t, type Language } from "~/i18n";
+import { localizedPath, normalizePathname, type Language } from "~/i18n";
 
 interface Props {
     lang: Language;
 }
 
 const { lang } = Astro.props;
-const { pathname } = Astro.url;
-const items = getNavigation(lang, pathname, desktopPages);
-const { nav, footer } = t(lang);
+const home = localizedPath(lang);
+const onHome = normalizePathname(Astro.url.pathname) === home;
 ---
 
-<header class="hidden lg:block sticky top-0 z-40 w-full">
-    <div
-        class="absolute inset-0 bg-white/80 backdrop-blur-lg border-b border-brand-black/5 pointer-events-none"
-        aria-hidden="true"
-    ></div>
-
-    <div class="container relative py-4">
-        <nav class="flex items-center justify-between" aria-label={nav.mainLabel}>
-            <a href={localizedPath(lang)} class="shrink-0 mr-8">
-                <Picture
-                    class="block"
-                    src={logo}
-                    height={22}
-                    formats={["avif", "webp"]}
-                    alt="Devil-Line Windsurfing"
-                />
-            </a>
-
-            <div class="flex items-center gap-x-1">
-                {
-                    items.map(({ href, label, active }) => (
-                        <a
-                            href={href}
-                            class:list={[
-                                "px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-brand-surface hover:text-brand-primary",
-                                active ? "text-brand-primary" : "text-brand-accent",
-                            ]}
-                            aria-current={active ? "page" : undefined}
-                        >
-                            {label}
-                        </a>
-                    ))
-                }
-                <div
-                    class="flex items-center gap-1 ml-3 pl-4 border-l border-brand-muted"
-                    role="group"
-                    aria-label={footer.languageSwitcherLabel}
-                >
-                    {
-                        languages.map((language) => (
-                            <a
-                                href={switchLanguagePath(pathname, language)}
-                                hreflang={language}
-                                lang={language}
-                                class:list={[
-                                    "px-2 py-1 rounded text-xs font-semibold transition-colors",
-                                    language === lang
-                                        ? "bg-brand-primary text-white"
-                                        : "text-brand-accent hover:bg-brand-surface hover:text-brand-black",
-                                ]}
-                                aria-label={languageNames[language]}
-                            >
-                                {language.toUpperCase()}
-                            </a>
-                        ))
-                    }
-                </div>
-            </div>
-        </nav>
+<header class:list={["hidden lg:block w-full", onHome && "absolute top-0 z-10"]}>
+    <div class="container pt-10">
+        <a href={home} class="inline-block">
+            <Picture
+                class="block"
+                src={logo}
+                height={22}
+                formats={["avif", "webp"]}
+                alt="Devil-Line Windsurfing"
+            />
+        </a>
     </div>
 </header>

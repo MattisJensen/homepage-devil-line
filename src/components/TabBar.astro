@@ -1,19 +1,21 @@
 ---
 import { Icon as MenuIcon } from "astro-icon/components";
-import { mobilePages, getNavigation } from "~/data/menus";
+import { desktopPages, mobilePages, getNavigation } from "~/data/menus";
 import { t, type Language } from "~/i18n";
 import HomeIcon from "~/assets/icons/home.svg";
 import EventsIcon from "~/assets/icons/events.svg";
 import SpotsIcon from "~/assets/icons/spots.svg";
 import VideosIcon from "~/assets/icons/videos.svg";
+import ContactIcon from "~/assets/icons/contact.svg";
 import MoreIcon from "~/assets/icons/more.svg";
 
 interface Props {
     lang: Language;
+    desktop?: boolean;
 }
 
-const { lang } = Astro.props;
-const items = getNavigation(lang, Astro.url.pathname, mobilePages);
+const { lang, desktop = false } = Astro.props;
+const items = getNavigation(lang, Astro.url.pathname, desktop ? desktopPages : mobilePages);
 const currentIndex = items.findIndex(({ active, inSection }) => active || inSection);
 const { nav } = t(lang);
 const icons = {
@@ -22,28 +24,34 @@ const icons = {
     spots: SpotsIcon,
     videos: VideosIcon,
     more: MoreIcon,
+    contact: ContactIcon,
 };
 ---
 
-<div class="tab-container lg:hidden fixed inset-x-3 z-50 pointer-events-none">
+<div class:list={[
+    "tab-container fixed z-50 pointer-events-none",
+    desktop ? "desktop-tabs hidden lg:block right-6" : "mobile-tabs lg:hidden inset-x-3",
+]}>
     <nav
         class="tab-bar relative mx-auto rounded-full"
-        aria-label={nav.mobileLabel}
+        aria-label={desktop ? nav.mainLabel : nav.mobileLabel}
     >
-        <button
-            type="button"
-            class="absolute inset-y-0 right-0 z-10 aspect-square grid place-items-center rounded-full text-stone-800 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-primary"
-            aria-label={nav.expandMenu}
-            aria-controls="mobile-tabs"
-            aria-expanded="true"
-            inert
-        >
-            <MenuIcon name="mdi:chevron-left" class="size-7" aria-hidden="true" />
-        </button>
+        {!desktop && (
+            <button
+                type="button"
+                class="absolute inset-y-0 right-0 z-10 aspect-square grid place-items-center rounded-full text-stone-800 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-primary"
+                aria-label={nav.expandMenu}
+                aria-controls="mobile-tabs"
+                aria-expanded="true"
+                inert
+            >
+                <MenuIcon name="mdi:chevron-left" class="size-7" aria-hidden="true" />
+            </button>
+        )}
         <div class="absolute inset-0 overflow-clip rounded-full">
             <div class="tab-glass absolute inset-0 overflow-clip rounded-full">
                 <ul
-                    id="mobile-tabs"
+                    id={desktop ? "desktop-tabs" : "mobile-tabs"}
                     class="absolute inset-[5px] grid grid-cols-5"
                     style={currentIndex >= 0 ? { "--current-x": `${currentIndex * 100}%` } : undefined}
                 >
@@ -55,7 +63,7 @@ const icons = {
                                 <li>
                                     <a
                                         href={href}
-                                        class="relative flex h-full flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
+                                        class="relative flex h-full flex-col items-center justify-center gap-1 lg:gap-1.5 lg:px-3 lg:py-3 rounded-full text-[0.6875rem] lg:text-[0.8125rem] font-semibold text-stone-800 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand-primary motion-safe:transition motion-safe:active:scale-95"
                                         aria-current={active ? "page" : inSection ? "location" : undefined}
                                     >
                                         <Icon class="block size-6 shrink-0" aria-hidden="true" />
@@ -72,7 +80,7 @@ const icons = {
 </div>
 
 <script>
-    const bar = document.querySelector<HTMLElement>(".tab-bar");
+    const bar = document.querySelector<HTMLElement>(".mobile-tabs .tab-bar");
     const tabs = bar?.querySelector("ul");
     const expand = bar?.querySelector("button");
     if (bar && tabs && expand) {
@@ -173,15 +181,27 @@ const icons = {
 </script>
 
 <style>
-    .tab-container {
+    .mobile-tabs {
         container-type: inline-size;
         bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
 
-    .tab-bar {
+    .desktop-tabs {
+        bottom: 1.5rem;
+    }
+
+    .desktop-tabs .tab-bar {
+        --bar-height: 4.875rem;
+        --bar-width: 30rem;
+    }
+
+    .mobile-tabs .tab-bar {
         --bar-height: 3.75rem;
         --bar-width: min(100cqw, 28rem);
         --travel: calc(var(--bar-width) - var(--bar-height));
+    }
+
+    .tab-bar {
         --shadow: 0 0 0 1px rgb(12 10 9 / 9%), 0 4px 16px rgb(12 10 9 / 16%);
         height: var(--bar-height);
         width: var(--bar-width);
