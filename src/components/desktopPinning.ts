@@ -20,7 +20,7 @@ export function enableDesktopPinning(container: HTMLElement) {
         window.clearTimeout(gripTimeout);
         menu.dataset.showGrip = "";
         if (!(event.target as Element).closest(".drag-grip")) {
-            gripTimeout = window.setTimeout(hideGrip, 2000);
+            gripTimeout = window.setTimeout(hideGrip, 1000);
         }
     };
 
