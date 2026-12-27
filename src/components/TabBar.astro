@@ -42,6 +42,7 @@ const icons = {
         class="tab-bar relative max-lg:mx-auto rounded-full"
         aria-label={desktop ? nav.mainLabel : nav.mobileLabel}
     >
+        {desktop && <MenuIcon name="mdi:drag-horizontal" class="drag-grip" aria-hidden="true" />}
         {!desktop && (
             <button
                 type="button"
@@ -56,7 +57,6 @@ const icons = {
         )}
         <div class="absolute inset-0 overflow-clip rounded-full">
             <div class="tab-glass absolute inset-0 overflow-clip rounded-full">
-                {desktop && <MenuIcon name="mdi:drag-vertical" class="drag-grip" aria-hidden="true" />}
                 <ul
                     id={desktop ? "desktop-tabs" : "mobile-tabs"}
                     class="absolute inset-[5px] grid grid-cols-5"
@@ -221,8 +221,7 @@ const icons = {
 
     .desktop-tabs .tab-bar {
         --bar-height: 4.875rem;
-        --bar-width: 31rem;
-        --grip-space: 1.25rem;
+        --bar-width: 30rem;
         pointer-events: auto;
         touch-action: none;
         user-select: none;
@@ -231,33 +230,50 @@ const icons = {
 
     .drag-grip {
         position: absolute;
-        left: 0.25rem;
-        top: 50%;
-        translate: 0 -50%;
-        width: 1.5rem;
+        bottom: 100%;
+        left: 50%;
+        translate: -50% 0;
+        width: 2.5rem;
         height: 1.5rem;
+        padding: 0.125rem;
+        border-radius: 999px;
+        background: #fafaf9;
         color: #57534e;
+        box-shadow: var(--shadow);
+        visibility: hidden;
     }
 
-    .desktop-tabs ul {
-        margin-left: var(--grip-space);
+    .desktop-tabs .tab-bar:hover .drag-grip {
+        visibility: visible;
+    }
+
+    .desktop-tabs[data-pin^="top"] .drag-grip {
+        bottom: auto;
+        top: 100%;
     }
 
     .desktop-tabs[data-pin^="center"] .tab-bar {
         --bar-width: 6rem;
-        --bar-height: min(31rem, 100%);
+        --bar-height: min(30rem, 100%);
     }
 
     .desktop-tabs[data-pin^="center"] .drag-grip {
-        left: 50%;
-        top: 0.25rem;
-        translate: -50% 0;
+        bottom: auto;
+        top: 50%;
+        translate: 0 -50%;
         rotate: 90deg;
     }
 
+    .desktop-tabs[data-pin="center-left"] .drag-grip {
+        left: calc(100% - 0.5rem);
+    }
+
+    .desktop-tabs[data-pin="center-right"] .drag-grip {
+        left: auto;
+        right: calc(100% - 0.5rem);
+    }
+
     .desktop-tabs[data-pin^="center"] ul {
-        margin-left: 0;
-        margin-top: var(--grip-space);
         grid-template-columns: 1fr;
         grid-template-rows: repeat(5, minmax(0, 1fr));
     }
