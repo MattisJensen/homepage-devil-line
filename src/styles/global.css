@@ -150,6 +150,16 @@ html {
 
     @variant lg {
         scroll-padding-bottom: 7rem;
+
+        &:has(.desktop-tabs[data-pin^="top"]) {
+            scroll-padding-top: 7rem;
+        }
+    }
+}
+
+@media (width >= 64rem) {
+    .desktop-tabs[data-pin^="top"] ~ main > section:first-child {
+        padding-top: 2rem;
     }
 }
 
