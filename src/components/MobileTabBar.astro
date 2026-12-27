@@ -108,7 +108,7 @@ const icons = {
             if (y <= 0) {
                 openedAt = 0;
                 setCollapsed(false);
-            } else if (openedAt === 0 ? y >= 120 : Math.abs(y - openedAt) >= 20) {
+            } else if (Math.abs(y - openedAt) >= 160) {
                 setCollapsed(true);
             }
         };
