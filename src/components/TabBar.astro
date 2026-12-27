@@ -44,7 +44,7 @@ const icons = {
     >
         {desktop && (
             <span class="drag-grip" aria-hidden="true">
-                <MenuIcon name="mdi:drag-horizontal" />
+                <MenuIcon name="mdi:dots-horizontal" />
             </span>
         )}
         {!desktop && (
@@ -237,16 +237,16 @@ const icons = {
         bottom: 100%;
         left: 50%;
         translate: -50% 0;
-        padding-bottom: 0.25rem;
+        padding-bottom: 6px;
         opacity: 0;
         visibility: hidden;
     }
 
     .drag-grip svg {
         display: block;
-        width: 2.5rem;
-        height: 1.5rem;
-        padding: 0.125rem;
+        width: 1.75rem;
+        height: 1rem;
+        padding: 1px;
         border-radius: 999px;
         background: rgb(214 211 209 / 70%);
         color: #57534e;
@@ -268,7 +268,7 @@ const icons = {
     .desktop-tabs[data-pin^="top"] .drag-grip {
         bottom: auto;
         top: 100%;
-        padding: 0.25rem 0 0;
+        padding: 6px 0 0;
     }
 
     .desktop-tabs[data-pin^="center"] .tab-bar {
