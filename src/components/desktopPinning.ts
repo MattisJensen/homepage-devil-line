@@ -9,6 +9,25 @@ export function enableDesktopPinning(container: HTMLElement) {
     const menu = container.querySelector("nav");
     if (!menu) return;
 
+    let gripTimeout: number;
+    const hideGrip = () => {
+        window.clearTimeout(gripTimeout);
+        delete menu.dataset.showGrip;
+    };
+
+    const showGrip = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") return;
+        window.clearTimeout(gripTimeout);
+        menu.dataset.showGrip = "";
+        if (!(event.target as Element).closest(".drag-grip")) {
+            gripTimeout = window.setTimeout(hideGrip, 2000);
+        }
+    };
+
+    menu.addEventListener("pointerover", showGrip);
+    menu.addEventListener("pointermove", showGrip);
+    menu.addEventListener("pointerleave", hideGrip);
+
     const restore = () => {
         try {
             const pin = localStorage.getItem(storageKey);
