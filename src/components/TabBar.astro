@@ -238,6 +238,7 @@ const icons = {
         left: 50%;
         translate: -50% 0;
         padding-bottom: 0.25rem;
+        opacity: 0;
         visibility: hidden;
     }
 
@@ -253,7 +254,19 @@ const icons = {
     }
 
     .desktop-tabs .tab-bar:hover .drag-grip {
+        opacity: 1;
         visibility: visible;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .drag-grip {
+            --fade: 200ms;
+            transition: opacity var(--fade) ease 5s, visibility 0s calc(5s + var(--fade));
+        }
+
+        .desktop-tabs .tab-bar:hover .drag-grip {
+            transition-delay: 0s;
+        }
     }
 
     .desktop-tabs[data-pin^="top"] .drag-grip {
