@@ -1,5 +1,9 @@
 const storageKey = "devil-line.menu-position";
-const columns = ["left", "center", "right"];
+export const positions = [
+    "top-left", "top-center", "top-right",
+    "center-left", "center-right",
+    "bottom-left", "bottom-center", "bottom-right",
+];
 
 export function enableDesktopPinning(container: HTMLElement) {
     const menu = container.querySelector("nav");
@@ -8,7 +12,7 @@ export function enableDesktopPinning(container: HTMLElement) {
     const restore = () => {
         try {
             const pin = localStorage.getItem(storageKey);
-            if (pin && /^(top|bottom)-(left|center|right)$/.test(pin)) {
+            if (pin && positions.includes(pin)) {
                 container.dataset.pin = pin;
             }
         } catch {
@@ -18,14 +22,20 @@ export function enableDesktopPinning(container: HTMLElement) {
     restore();
     window.addEventListener("pageshow", restore);
 
+    const targets = container.querySelectorAll<HTMLElement>("[data-target]");
+
+    let animation: Animation | undefined;
     const pinMenu = (pin: string) => {
         const from = menu.getBoundingClientRect();
         menu.style.removeProperty("transform");
         container.dataset.pin = pin;
         const to = menu.getBoundingClientRect();
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            menu.animate([
-                { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` },
+            // Keep the center aligned when the bar changes orientation.
+            const dx = from.left + from.width / 2 - to.left - to.width / 2;
+            const dy = from.top + from.height / 2 - to.top - to.height / 2;
+            animation = menu.animate([
+                { transform: `translate(${dx}px, ${dy}px)` },
                 { transform: "none" },
             ], { duration: 220, easing: "ease-out" });
         }
@@ -45,16 +55,24 @@ export function enableDesktopPinning(container: HTMLElement) {
         if (!event.isPrimary || event.button !== 0) return;
         // Moving the bar can expose a draggable photo under the original press.
         if (event.pointerType === "mouse") event.preventDefault();
+        animation?.cancel();
         suppressClick = false;
         // Capture on the link so a normal click still reaches its destination.
         const target = (event.target as Element).closest("a") ?? menu;
         target.setPointerCapture(event.pointerId);
         const bounds = container.getBoundingClientRect();
         const start = menu.getBoundingClientRect();
+        const points = Array.from(targets, marker => {
+            const rect = marker.getBoundingClientRect();
+            return {
+                marker,
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+            };
+        });
+        let nearest: HTMLElement | undefined;
         const maxX = bounds.width - start.width;
         const maxY = bounds.height - start.height;
-        let x = start.left - bounds.left;
-        let y = start.top - bounds.top;
 
         const move = (pointer: PointerEvent) => {
             if (pointer.pointerId !== event.pointerId) return;
@@ -63,8 +81,23 @@ export function enableDesktopPinning(container: HTMLElement) {
             if (!suppressClick && Math.hypot(dx, dy) < 6) return;
             suppressClick = true;
             menu.dataset.moving = "";
-            x = Math.max(0, Math.min(maxX, start.left - bounds.left + dx));
-            y = Math.max(0, Math.min(maxY, start.top - bounds.top + dy));
+            let distance = Infinity;
+            let closest: HTMLElement | undefined;
+            for (const point of points) {
+                const current = Math.hypot(pointer.clientX - point.x, pointer.clientY - point.y);
+                if (current < distance) {
+                    distance = current;
+                    closest = point.marker;
+                }
+            }
+            if (closest !== nearest) {
+                nearest?.removeAttribute("data-nearest");
+                nearest = closest;
+                nearest?.setAttribute("data-nearest", "");
+            }
+
+            const x = Math.max(0, Math.min(maxX, start.left - bounds.left + dx));
+            const y = Math.max(0, Math.min(maxY, start.top - bounds.top + dy));
             menu.style.transform = `translate(${x + bounds.left - start.left}px, ${y + bounds.top - start.top}px)`;
         };
 
@@ -74,10 +107,10 @@ export function enableDesktopPinning(container: HTMLElement) {
             menu.removeEventListener("pointerup", finish);
             menu.removeEventListener("lostpointercapture", finish);
             delete menu.dataset.moving;
-            if (suppressClick && pointer.type === "pointerup") {
-                const row = y < maxY / 2 ? "top" : "bottom";
-                const column = columns[Math.round(2 * x / maxX)];
-                pinMenu(`${row}-${column}`);
+            nearest?.removeAttribute("data-nearest");
+            const pin = nearest?.dataset.target;
+            if (pin && pointer.type === "pointerup") {
+                pinMenu(pin);
             } else {
                 menu.style.removeProperty("transform");
             }

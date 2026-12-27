@@ -1,5 +1,6 @@
 ---
 import { Icon as MenuIcon } from "astro-icon/components";
+import { positions } from "./desktopPinning";
 import { desktopPages, mobilePages, getNavigation } from "~/data/menus";
 import { t, type Language } from "~/i18n";
 import HomeIcon from "~/assets/icons/home.svg";
@@ -32,6 +33,11 @@ const icons = {
     "tab-container fixed z-50 pointer-events-none",
     desktop ? "desktop-tabs hidden lg:grid inset-6" : "mobile-tabs lg:hidden inset-x-3",
 ]}>
+    {desktop && (
+        <div class="snap-targets" aria-hidden="true">
+            {positions.map(position => <span data-target={position} />)}
+        </div>
+    )}
     <nav
         class="tab-bar relative max-lg:mx-auto rounded-full"
         aria-label={desktop ? nav.mainLabel : nav.mobileLabel}
@@ -50,6 +56,7 @@ const icons = {
         )}
         <div class="absolute inset-0 overflow-clip rounded-full">
             <div class="tab-glass absolute inset-0 overflow-clip rounded-full">
+                {desktop && <MenuIcon name="mdi:drag-vertical" class="drag-grip" aria-hidden="true" />}
                 <ul
                     id={desktop ? "desktop-tabs" : "mobile-tabs"}
                     class="absolute inset-[5px] grid grid-cols-5"
@@ -193,7 +200,15 @@ const icons = {
     }
 
     .desktop-tabs {
-        place-items: end;
+        place-items: end center;
+    }
+
+    .desktop-tabs[data-pin$="right"] {
+        justify-items: end;
+    }
+
+    .desktop-tabs[data-pin^="center"] {
+        align-items: center;
     }
 
     .desktop-tabs[data-pin^="top"] {
@@ -204,17 +219,112 @@ const icons = {
         justify-items: start;
     }
 
-    .desktop-tabs[data-pin$="center"] {
-        justify-items: center;
-    }
-
     .desktop-tabs .tab-bar {
         --bar-height: 4.875rem;
-        --bar-width: 30rem;
+        --bar-width: 31rem;
+        --grip-space: 1.25rem;
         pointer-events: auto;
         touch-action: none;
         user-select: none;
         cursor: grab;
+    }
+
+    .drag-grip {
+        position: absolute;
+        left: 0.25rem;
+        top: 50%;
+        translate: 0 -50%;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: #57534e;
+    }
+
+    .desktop-tabs ul {
+        margin-left: var(--grip-space);
+    }
+
+    .desktop-tabs[data-pin^="center"] .tab-bar {
+        --bar-width: 6rem;
+        --bar-height: min(31rem, 100%);
+    }
+
+    .desktop-tabs[data-pin^="center"] .drag-grip {
+        left: 50%;
+        top: 0.25rem;
+        translate: -50% 0;
+        rotate: 90deg;
+    }
+
+    .desktop-tabs[data-pin^="center"] ul {
+        margin-left: 0;
+        margin-top: var(--grip-space);
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+
+    .desktop-tabs[data-pin^="center"] a {
+        padding-block: 0;
+    }
+
+    @media (height < 20rem) {
+        .desktop-tabs[data-pin^="center"] a span {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .desktop-tabs[data-pin^="center"] a svg {
+            max-height: 100%;
+        }
+    }
+
+    .desktop-tabs[data-pin^="center"] ul::before {
+        width: 100%;
+        height: 20%;
+        translate: 0 var(--current-x, -110%);
+    }
+
+    .desktop-tabs:has([data-moving])::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0 / 45%);
+    }
+
+    .snap-targets {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+        place-items: center;
+        visibility: hidden;
+    }
+
+    .desktop-tabs:has([data-moving]) .snap-targets {
+        visibility: visible;
+    }
+
+    .snap-targets span {
+        z-index: 1;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid white;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 25%);
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 30%);
+    }
+
+    .snap-targets [data-target^="top"] { align-self: start; }
+    .snap-targets [data-target^="bottom"] { align-self: end; }
+    .snap-targets [data-target$="left"] { justify-self: start; }
+    .snap-targets [data-target$="right"] { justify-self: end; }
+    .snap-targets [data-target="center-right"] { grid-column: 3; }
+
+    .snap-targets [data-nearest] {
+        background: white;
+        box-shadow: 0 0 0 2px rgb(0 0 0 / 40%), 0 0 0 0.375rem rgb(255 255 255 / 30%);
     }
 
     .desktop-tabs .tab-bar[data-moving],
